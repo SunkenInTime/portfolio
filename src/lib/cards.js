@@ -2,7 +2,8 @@
   Cards that come out of links in an article.
     people    a link to someone's X profile: their picture, their name, and what Dara has to say about them
     projects  a link to one of Dara's projects, on this site or on the project's own: its tile, in small
-  Both lists are sent by components/Extras.astro and hold only what the page links to.
+    shouts    a word marked <span data-shout="..."> in the text: the artists behind a genre, or one thing with its cover
+  The lists are sent by components/Extras.astro and hold only what the page uses.
 */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -11,12 +12,17 @@ const person = (p, handle) => (p.avatar ? `<img class="face" src="${esc(p.avatar
 const project = (p) => `<div class="meta">${p.stat ? `<span class="stat">${esc(p.stat)}</span>` : ''}<span>${esc(p.year)}</span></div>`
   + `<b>${esc(p.title)}</b><span>${esc(p.blurb)}</span>${p.image ? `<img class="shot" src="${esc(p.image)}" alt="">` : ''}`;
 
+const shout = (s) => (s.cover ? `<img class="cover" src="${esc(s.cover)}" alt="">` : '')
+  + `<div class="what"><b>${esc(s.title)}</b>${s.note ? `<span>${esc(s.note)}</span>` : ''}</div>`
+  + (s.items.length ? `<ul>${s.items.map((i) => `<li>${i.image ? `<img src="${esc(i.image)}" alt="" width="40" height="40">` : `<i>${esc(i.name.slice(0, 1))}</i>`}<div><b>${esc(i.name)}</b>${i.note ? `<span>${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>` : '');
+
 /**
  * @param {Element} root where to look for links
  * @param {{ people?: Record<string, { name: string, note: string, color: string, avatar: string|null }>,
- *           projects?: { id: string, title: string, blurb: string, stat: string|null, year: string, color: string, image: string|null, sites: string[] }[] }} lists
+ *           projects?: { id: string, title: string, blurb: string, stat: string|null, year: string, color: string, image: string|null, sites: string[] }[],
+ *           shouts?: Record<string, { title: string, note: string|null, color: string, cover: string|null, items: { name: string, note: string|null, image: string|null }[] }> }} lists
  */
-export function linkCards(root, { people = {}, projects = [] }) {
+export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
   const card = document.createElement('div');
   card.className = 'linkcard'; card.setAttribute('aria-hidden', 'true');
   document.body.appendChild(card);
@@ -45,16 +51,24 @@ export function linkCards(root, { people = {}, projects = [] }) {
   const show = (a, what) => { shown = a; card.dataset.c = what.color; card.dataset.kind = what.kind; card.innerHTML = what.html; place(a); card.classList.add('on'); };
   const hide = (a) => { if (shown === a) { shown = null; card.classList.remove('on'); } };
 
-  root.querySelectorAll('a[href]').forEach((a) => {
-    const what = about(a);
-    if (!what) return;
+  /** `el` brings out the card `what` under the pointer or with keyboard focus. */
+  const bind = (el, what) => {
     let warmed = false;
-    const warm = () => { if (!warmed && what.picture) { new Image().src = what.picture; warmed = true; } };
-    a.setAttribute('aria-description', what.says);
-    a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { warm(); show(a, what); } });
-    a.addEventListener('pointerleave', () => hide(a));
-    a.addEventListener('focus', () => { warm(); show(a, what); });
-    a.addEventListener('blur', () => hide(a));
+    const warm = () => { if (!warmed) { what.pictures.forEach((src) => { new Image().src = src; }); warmed = true; } };
+    el.setAttribute('aria-description', what.says);
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { warm(); show(el, what); } });
+    el.addEventListener('pointerleave', () => hide(el));
+    el.addEventListener('focus', () => { warm(); show(el, what); });
+    el.addEventListener('blur', () => hide(el));
+  };
+  root.querySelectorAll('a[href]').forEach((a) => { const what = about(a); if (what) bind(a, { ...what, pictures: what.picture ? [what.picture] : [] }); });
+  root.querySelectorAll('[data-shout]').forEach((el) => {
+    const s = shouts[el.dataset.shout];
+    if (!s) return;
+    // not a link, so it has to say for itself that it does something: its colour, and a place in the tab order
+    el.classList.add('shout'); el.dataset.c = s.color; el.tabIndex = 0;
+    const names = s.items.map((i) => i.name).join(', ');
+    bind(el, { kind: 'shout', color: s.color, html: shout(s), pictures: [s.cover, ...s.items.map((i) => i.image)].filter(Boolean), says: [s.title, s.note, names].filter(Boolean).join(': ') });
   });
   addEventListener('scroll', () => { if (shown) place(shown); }, { passive: true });
   // a page left by clicking a link is kept in memory with its card out, and Back would bring it back like that

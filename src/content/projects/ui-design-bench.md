@@ -6,6 +6,12 @@ date: 2026-03-21
 timeframe: "2026 —"
 status: "16k MAU"
 image: "/images/whichai-home-gallery.png"
+home: "tile"
+rank: 3
+color: "purple"
+stat: "16k MAU"
+sites: ["whichai.dev"]
+note: "open source"
 ---
 
 ![](/images/whichai-home-gallery.png)

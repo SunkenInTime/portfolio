@@ -1,6 +1,7 @@
 ---
-import '../styles/home.css';
+import '../styles/swiss.css';
 import { HEAD_SCRIPT } from '../lib/theme.js';
+import { TRANSITION_SCRIPT } from '../lib/transitions.js';
 
 interface Props {
   title: string;
@@ -8,6 +9,21 @@ interface Props {
 }
 
 const { title, description = 'Dara Adedeji. I build software, film myself doing it, and occasionally write about why.' } = Astro.props;
+
+// Holds the page back until its entrance starts (src/lib/entrance.js), so nothing flashes in its final place first.
+// If that script is late or never runs, the page shows itself after two and a half seconds, or at once when someone
+// tabs into it, and then stays shown: the entrance does not run on top of a page that is already there.
+// No entrance when this is not an arrival at the site: coming from another of its pages, coming Back or Forward to
+// this one, or any move the browser animates from page to page (swiss.css). Those get `insite` instead.
+const ENTER_SCRIPT = `(function(){var h=document.documentElement,q=new URLSearchParams(location.search).get('entrance');
+function insite(){h.classList.remove('enter');h.classList.add('insite')}
+if(!q){try{var n=performance.getEntriesByType('navigation')[0];if((n&&n.type==='back_forward')||(document.referrer&&new URL(document.referrer).origin===location.origin)){insite();return}}catch(e){}
+addEventListener('pagereveal',function(e){if(e.viewTransition)insite()})}
+if(q==='off'||(!q&&(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<=860||innerHeight<=560)))return;
+h.classList.add('enter');
+function show(){if(!window.__entranceStarted){window.__entranceSkipped=true;h.classList.remove('enter')}removeEventListener('keydown',key,true)}
+function key(e){if(e.key==='Tab')show()}
+addEventListener('keydown',key,true);setTimeout(show,2500);})();`;
 ---
 
 <!doctype html>
@@ -25,11 +41,12 @@ const { title, description = 'Dara Adedeji. I build software, film myself doing 
     <link rel="icon" href="/images/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="theme-color" content="#fcfcfc" />
     <script is:inline set:html={HEAD_SCRIPT} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+    <script is:inline set:html={TRANSITION_SCRIPT} />
+    <script is:inline set:html={ENTER_SCRIPT} />
+    <link rel="preload" href="/fonts/allo.woff2" as="font" type="font/woff2" crossorigin />
+    <noscript><style>.music :is(.lbl, .track, .who) { opacity: 1 !important; animation: none !important; }</style></noscript>
   </head>
   <body>
     <slot />

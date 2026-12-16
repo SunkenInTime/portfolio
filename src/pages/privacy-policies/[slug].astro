@@ -16,11 +16,10 @@ const { Content } = await render(page);
 ---
 
 <Site title={`${page.data.title} | Dara Adedeji`}>
-  <article class="reader">
+  <article class="reader" data-c="blue">
     <header>
-      <div class="kicker">legal</div>
+      <div class="kick"><span class="chip">legal</span>{page.data.updated && <span>{page.data.updated}</span>}</div>
       <h1 class="title">{page.data.title}</h1>
-      {page.data.updated && <div class="meta">{page.data.updated}</div>}
     </header>
     <div class="prose">
       <Content />

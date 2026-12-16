@@ -1,0 +1,14 @@
+# Cloudflare Pages response headers.
+# A page-to-page move looks right only if the pictures on the page you are going to are already in the browser,
+# so the things that do not change between visits are kept instead of being asked for again on every page.
+
+# built files carry a fingerprint of their contents in their name, so a given name never changes
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# pictures: used from the browser's copy for an hour, and after that still used at once while a fresh copy is fetched
+/images/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

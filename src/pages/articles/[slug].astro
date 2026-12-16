@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Site from '../../layouts/Site.astro';
+import Extras from '../../components/Extras.astro';
 import { formatDate, readingTime } from '../../lib/meta';
+import { cover, monthYear, articleColor, carry } from '../../lib/home-data';
 
 export async function getStaticPaths() {
   const entries = await getCollection('articles');
@@ -13,6 +15,14 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+
+const all = await getCollection('articles');
+const listed = all.filter((a) => !a.data.draft && !a.data.archived).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const color = articleColor(entry, all);
+// what to read after this one: the next older article, or the newest when this is the oldest
+const at = listed.findIndex((a) => a.id === entry.id);
+const next = listed.filter((a) => a.id !== entry.id)[at < 0 ? 0 : at % Math.max(1, listed.length - 1)];
+const kind = entry.data.draft ? 'draft · shared for feedback' : entry.data.archived ? 'archived' : 'writing';
 ---
 
 <Site
@@ -22,17 +32,30 @@ const { Content } = await render(entry);
   noindex={entry.data.draft || entry.data.archived}
   section="writing"
 >
-  <article class="reader">
+  <article class="reader" data-c={color} data-effect={entry.data.effect}>
     <aside class="toc" id="toc" aria-label="Sections"><div class="toc-inner" id="toc-inner"></div></aside>
     <header>
-      <div class="kicker">{entry.data.draft ? 'draft · shared for feedback' : entry.data.archived ? 'writing · archived' : 'writing'}</div>
+      <div class="kick"><span class="chip">{kind}</span><span>{formatDate(entry.data.date)} · {readingTime(entry.body)}</span></div>
       <h1 class="title">{entry.data.title}</h1>
-      {entry.data.description && <p class="desc">{entry.data.description}</p>}
-      <div class="meta">{formatDate(entry.data.date)} · {readingTime(entry.body)}</div>
+      {entry.data.image && <div class="cover"><img src={entry.data.image} alt="" style={carry('cover', entry.id)} /></div>}
     </header>
     <div class="prose" id="prose">
       <Content />
     </div>
+    {next && (
+      <nav class="after" aria-label="More writing">
+        <h2 class="sec"><span>Read next</span><a href="/articles/">all writing →</a></h2>
+        <a class="latest" href={`/articles/${next.id}/`}>
+          <div>
+            <span class="lbl">{monthYear(next.data.date)} · {readingTime(next.body)}</span>
+            <h3>{next.data.title}</h3>
+            {next.data.description && <p>{next.data.description}</p>}
+          </div>
+          {next.data.image && <img src={cover(next.data.image, 'row')} alt="" loading="lazy" style={carry('cover', next.id)} />}
+        </a>
+      </nav>
+    )}
+    <Extras body={entry.body} />
   </article>
 </Site>
 

@@ -1,28 +1,44 @@
 ---
 import { getCollection } from 'astro:content';
 import Site from '../../layouts/Site.astro';
-import { formatDate, readingTime } from '../../lib/meta';
+import { readingTime } from '../../lib/meta';
+import { cover, monthYear, articleColor, carry } from '../../lib/home-data';
 
-const articles = (await getCollection('articles', ({ data }) => !data.draft && !data.archived)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+const every = await getCollection('articles'); // colours are worked out over all of them, listed or not
+const articles = every.filter(({ data }) => !data.draft && !data.archived).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// the two newest get a full card each; everything older is a line
+const CARDS = 2;
+const cards = articles.slice(0, CARDS), older = articles.slice(CARDS);
 ---
 
 <Site title="Writing | Dara Adedeji" section="writing">
-  <section class="list">
+  <div class="head">
     <h1>Writing</h1>
-    <p class="lead">Devlogs, and occasionally why.</p>
-    <div class="entries">
-      {articles.map((entry) => (
-        <a class="entry" href={`/articles/${entry.id}/`}>
-          {entry.data.image ? <img class="cover" src={entry.data.image} alt="" loading="lazy" /> : <span class="cover blank" />}
-          <div>
-            <div class="when">{formatDate(entry.data.date)} · {readingTime(entry.body)}</div>
-            <h2>{entry.data.title}</h2>
-            {entry.data.description && <p>{entry.data.description}</p>}
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
+    <p>Devlogs, and occasionally why.</p>
+  </div>
+  <div class="cards">
+    {cards.map((a, i) => (
+      <a class="latest" href={`/articles/${a.id}/`} data-c={articleColor(a, every)}>
+        <div>
+          <span class="lbl">{i === 0 && 'Latest · '}{monthYear(a.data.date)} · {readingTime(a.body)}</span>
+          <h3>{a.data.title}</h3>
+          {a.data.description && <p>{a.data.description}</p>}
+        </div>
+        {a.data.image && <img src={cover(a.data.image, 'row')} alt="" style={carry('cover', a.id)} />}
+      </a>
+    ))}
+  </div>
+  {older.length > 0 && (
+    <>
+      <h2 class="sec">Earlier</h2>
+      <div class="rows">
+        {older.map((a) => (
+          <a class="row long rich" href={`/articles/${a.id}/`} data-c={articleColor(a, every)} data-cover={cover(a.data.image, 'row')}>
+            <b>{a.data.title}</b><em>{monthYear(a.data.date)}</em>
+            {a.data.description && <span class="d">{a.data.description}</span>}
+          </a>
+        ))}
+      </div>
+    </>
+  )}
 </Site>

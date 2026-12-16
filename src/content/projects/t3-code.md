@@ -6,6 +6,13 @@ date: 2026-12-01
 timeframe: "2026 —"
 status: "maintainer · 95+ merged PRs"
 image: "/images/t3code-hero.webp"
+home: "lead"
+rank: 1
+color: "blue"
+stat: "95+ merged PRs"
+note: "maintainer"
+blurb: "Windows, snapshots, Git, and server performance"
+sites: ["t3.codes"]
 ---
 
 ![T3 Code running on desktop and mobile](/images/t3code-hero.webp)

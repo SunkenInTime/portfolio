@@ -6,6 +6,8 @@ date: 2023-04-01
 timeframe: "2023"
 status: "shipped · HCPSS students"
 image: "/images/grade-aid-banner.jpg"
+rank: 6
+color: "teal"
 ---
 
 ![](/images/grade-aid-banner.jpg)

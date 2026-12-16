@@ -6,6 +6,13 @@ date: 2024-11-01
 timeframe: "2024 —"
 status: "1,000+ players"
 image: "/images/icarus-board-preview.png"
+rank: 4
+shelf: "tile"
+color: "orange"
+short: "Icarus"
+stat: "1,000+ players"
+sites: ["icarusstrats.com"]
+note: "open source"
 ---
 
 ![](/images/icarus-board-preview.png)

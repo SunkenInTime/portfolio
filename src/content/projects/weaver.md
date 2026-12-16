@@ -6,9 +6,14 @@ date: 2026-07-13
 timeframe: "2026 —"
 status: "v0 · early beta"
 image: "/images/weaver-live-desktop.png"
+rank: 5
+color: "pink"
+stat: "early beta"
+blurb: "Desktop widgets, built by your agent"
+note: "open source"
 ---
 
-![](/images/weaver-live-desktop.png)
+<video src="/images/weaver-demo.mp4" poster="/images/weaver-live-desktop.png" autoplay loop muted playsinline aria-label="A Weaver music widget changing colour on the desktop as its source file is edited beside it"></video>
 
 ## About
 

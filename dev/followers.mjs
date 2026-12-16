@@ -25,7 +25,7 @@ const sources = {
   // Only a count written as the channel header writes it is taken: the page also names other channels' counts.
   youtube: async () => {
     for (const page of ['', '/about']) {
-      const html = await get('https://www.youtube.com/channel/UCUm2xcKONr1xH-AgiWsa4XA' + page, 'text', { cookie: 'CONSENT=YES+1; SOCS=CAI' });
+      const html = await get('https://www.youtube.com/channel/UCUm2xcKONr1xH-AgiWsa4XA' + page, 'text', { cookie: 'CONSENT=YES+1; SOCS=CAI' }).catch(() => '');
       const m = html.match(/"content":"([\d.,]+[KM]?) subscribers?"/i) || html.match(/"([\d.,]+[KM]?) subscribers?"/i);
       if (m) return spoken(m[1]);
     }
@@ -53,5 +53,6 @@ await Promise.all(Object.entries(sources).map(async ([name, read]) => {
 
 if (changed) {
   next.updated = new Date().toISOString().slice(0, 10);
-  try { fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n'); } catch (e) { console.log('could not save the new counts, keeping the old file:', e.message); }
+  // written beside the file and moved over it, so a write that fails half-way cannot leave a file the build cannot read
+  try { fs.writeFileSync(file + '.tmp', JSON.stringify(next, null, 2) + '\n'); fs.renameSync(file + '.tmp', file); } catch (e) { console.log('could not save the new counts, keeping the old file:', e.message); }
 }

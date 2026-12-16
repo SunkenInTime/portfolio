@@ -15,23 +15,25 @@ import { estimateTempo } from './tempo.js';
  */
 export function startNowPlaying(el, base = '', onTrack) {
   const endpoint = base + '/api/now';
-  let id = null;   // the track showing now; null while nothing plays, so that resuming the same track counts as starting
+  let showing = null; // what identifies the track showing now; null while nothing plays, so that resuming the same track counts as starting
+  let plays = 0;      // goes up each time playback starts, changes track or stops: anything slower than that is out of date
   let dead = false;
 
   const apply = (t) => {
     if (!t || !t.playing) {
-      if (id !== null) { id = null; el.now.classList.remove('on'); if (onTrack) onTrack({ playing: false, art: null }); }
+      if (showing !== null) { showing = null; plays++; el.now.classList.remove('on'); if (onTrack) onTrack({ playing: false, art: null }); }
       return;
     }
-    if (t.id === id) return;
-    id = t.id;
+    const key = t.id || `${t.track}|${t.artist}`; // a file played from the listener's own disk has no id
+    if (key === showing) return;
+    showing = key; const mine = ++plays;
     el.track.textContent = t.track; el.artist.textContent = t.artist; el.now.href = t.url || '#';
     el.now.classList.add('on');
     if (!onTrack) return;
     const info = { playing: true, art: t.art ? `${base}/api/art?u=${encodeURIComponent(t.art)}` : null, track: t.track, artist: t.artist, bpm: t.bpm || null, energy: t.energy ?? null };
     onTrack(info);
     // no tempo from the endpoint: work one out from the preview clip, and pass it on if this track is still the one playing
-    if (!info.bpm && t.preview) { const mine = t.id; estimateTempo(base + t.preview).then((e) => { if (e && id === mine) onTrack({ ...info, bpm: e.bpm, energy: e.energy }); }); }
+    if (!info.bpm && t.preview) estimateTempo(base + t.preview).then((e) => { if (e && plays === mine) onTrack({ ...info, bpm: e.bpm, energy: e.energy }); });
   };
 
   const poll = async () => {

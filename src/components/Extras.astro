@@ -41,7 +41,7 @@ const cards = { people: peopleHere, projects: projectsHere };
 const any = Object.keys(peopleHere).length > 0 || projectsHere.length > 0;
 ---
 
-{any && <script type="application/json" id="cards" set:html={JSON.stringify(cards)} />}
+{any && <script type="application/json" id="cards" set:html={JSON.stringify(cards).replace(/</g, '\\u003c')} />}
 <script>
   import { extras } from '../lib/extras.js';
   extras();

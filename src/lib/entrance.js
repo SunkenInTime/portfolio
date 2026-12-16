@@ -194,7 +194,7 @@ export function startEntrance() {
     : !roomy ? 'off' : seen ? 'quick' : next;
   const go = () => {
     window.__entranceStarted = true;
-    if (insite() && !asked) { root.classList.remove('enter'); return Promise.resolve(); }
+    if ((insite() || window.__entranceSkipped) && !asked) { root.classList.remove('enter'); return Promise.resolve(); }
     let over;
     try { over = which in FULL ? FULL[which]() : which === 'quick' ? quickEntrance() : undefined; } finally { root.classList.remove('enter'); }
     // an entrance that was asked for by name does not use up a turn

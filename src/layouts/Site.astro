@@ -50,7 +50,7 @@ const nav = [
   <body>
     <div class:list={['site', { wide }]}>
       <header class="top">
-        <a class="me" href="/"><img src="/images/penguin-sticker.webp" alt="" width="420" height="507" /><span>Dara Adedeji</span></a>
+        <a class="me" href="/" aria-label="Dara Adedeji, home"><img src="/images/penguin-sticker.webp" alt="" width="420" height="507" /><span>Dara Adedeji</span></a>
         <nav class="pills" aria-label="Sections">
           {nav.map((n) => (
             <a class="pill" href={n.url} data-c={n.color} aria-current={section === n.name ? 'page' : undefined}>{n.name}</a>

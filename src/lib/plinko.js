@@ -26,7 +26,7 @@ export function plinko(host) {
     <figcaption><b data-out="tally">Drop a ball.</b> Click the board to drop one, or a hole to pick where you want them.</figcaption>`;
   const svg = host.querySelector('svg'), tally = host.querySelector('[data-out="tally"]'), steer = host.querySelector('[data-do="steer"]');
 
-  let target = 6, on = false, dropped = 0, n = 0;
+  let target = 6, on = false, dropped = 0, n = 0, round = 0; // `round` goes up on Clear; a ball from an earlier round is not counted
   const counts = new Array(ROWS + 1).fill(0);
 
   // the holes
@@ -76,7 +76,7 @@ export function plinko(host) {
       if (Math.random() < right(r, i)) i++;
       stops.push(r < ROWS - 1 ? pegAt(r + 1, i) : { x: binX(i), y: FLOOR - 8 });
     }
-    const land = () => { counts[i]++; dropped++; say(); };
+    const mine = round, land = () => { if (mine !== round) return; counts[i]++; dropped++; say(); };
     if (still) return land();
     const ball = el('circle', { class: 'ball', r: 8, 'data-c': COLORS[n++ % COLORS.length] }, balls);
     const frames = [];
@@ -89,10 +89,10 @@ export function plinko(host) {
     frames[frames.length - 1].transform = `translate(${stops[stops.length - 1].x}px, ${stops[stops.length - 1].y}px)`;
     ball.animate(frames, { duration: 1500, easing: 'linear' }).finished.then(() => { ball.remove(); land(); }, () => ball.remove());
   }
-  const burst = (many) => { for (let k = 0; k < many; k++) setTimeout(drop, still ? 0 : k * 90); };
+  const burst = (many) => { const mine = round; for (let k = 0; k < many; k++) setTimeout(() => { if (mine === round) drop(); }, still ? 0 : k * 90); };
 
   host.querySelector('[data-do="drop"]').addEventListener('click', () => burst(20));
-  host.querySelector('[data-do="clear"]').addEventListener('click', () => { counts.fill(0); dropped = 0; say(); });
+  host.querySelector('[data-do="clear"]').addEventListener('click', () => { round++; balls.replaceChildren(); counts.fill(0); dropped = 0; say(); });
   steer.addEventListener('change', () => { on = steer.checked; aim(); say(); });
   svg.addEventListener('click', drop);
 

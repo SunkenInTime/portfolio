@@ -21,7 +21,16 @@ const spoken = (s) => { const m = s.match(/([\d.,]+)\s*([KM]?)/i); if (!m) retur
 
 const sources = {
   github: async () => (await get('https://api.github.com/users/sunkenintime', 'json', { accept: 'application/vnd.github+json' })).followers,
-  youtube: async () => { const m = (await get('https://www.youtube.com/channel/UCUm2xcKONr1xH-AgiWsa4XA', 'text', { cookie: 'CONSENT=YES+1; SOCS=CAI' })).match(/"([\d.,]+[KM]? subscribers?)"/i); return m ? spoken(m[1]) : NaN; },
+  // YouTube serves the channel page in more than one shape, so look for the header's own count in two pages.
+  // Only a count written as the channel header writes it is taken: the page also names other channels' counts.
+  youtube: async () => {
+    for (const page of ['', '/about']) {
+      const html = await get('https://www.youtube.com/channel/UCUm2xcKONr1xH-AgiWsa4XA' + page, 'text', { cookie: 'CONSENT=YES+1; SOCS=CAI' });
+      const m = html.match(/"content":"([\d.,]+[KM]?) subscribers?"/i) || html.match(/"([\d.,]+[KM]?) subscribers?"/i);
+      if (m) return spoken(m[1]);
+    }
+    return NaN;
+  },
   tiktok: async () => { const m = (await get('https://www.tiktok.com/@daradoescode')).match(/"followerCount":(\d+)/); return m ? Number(m[1]) : NaN; },
   // Instagram only answers link-preview crawlers without a login; its page description starts "1,145 Followers, ..."
   instagram: async () => { const m = (await get('https://www.instagram.com/daradoescode/', 'text', { 'user-agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' })).match(/([\d.,]+[KM]?) Followers/i); return m ? spoken(m[1]) : NaN; },
@@ -44,5 +53,5 @@ await Promise.all(Object.entries(sources).map(async ([name, read]) => {
 
 if (changed) {
   next.updated = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
+  try { fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n'); } catch (e) { console.log('could not save the new counts, keeping the old file:', e.message); }
 }

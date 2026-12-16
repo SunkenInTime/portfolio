@@ -43,13 +43,13 @@ const projectsHere = (await getCollection('projects'))
 // the same rule dev/shoutouts.mjs names the pictures by
 const slug = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pictured = (file: string) => (fs.existsSync(path.join(process.cwd(), 'public', file)) ? file : null);
-type Shout = { title: string; note?: string; color: string; cover?: string; items?: { name: string; note?: string }[] };
+type Shout = { title: string; note?: string; color: string; cover?: string; video?: string; items?: { name: string; note?: string }[] };
 const asked = new Set([...body.matchAll(/data-shout="([a-z0-9-]+)"/g)].map((m) => m[1]));
 const shoutsHere = Object.fromEntries(
   Object.entries(shoutouts as Record<string, Shout>)
     .filter(([id]) => asked.has(id))
     .map(([id, s]) => [id, {
-      title: s.title, note: s.note ?? null, color: s.color, cover: s.cover ? pictured(s.cover) : null,
+      title: s.title, note: s.note ?? null, color: s.color, cover: s.cover ? pictured(s.cover) : null, video: s.video ? pictured(s.video) : null,
       items: (s.items ?? []).map((i) => ({ name: i.name, note: i.note ?? null, image: pictured(`/images/shoutouts/${slug(i.name)}.jpg`) })),
     }]),
 );

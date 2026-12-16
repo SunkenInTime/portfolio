@@ -3,35 +3,69 @@
     "title": "classical",
     "color": "indigo",
     "items": [
-      { "name": "Jean Sibelius", "note": "one of my goats", "deezer": 1044506 },
-      { "name": "Frédéric Chopin", "note": "the goat", "deezer": 8473 }
+      {
+        "name": "Jean Sibelius",
+        "note": "one of my goats",
+        "deezer": 1044506
+      },
+      {
+        "name": "Frédéric Chopin",
+        "note": "the goat",
+        "deezer": 8473
+      }
     ]
   },
   "edm": {
     "title": "EDM",
     "color": "pink",
     "items": [
-      { "name": "Ninajirachi", "deezer": 12053242 },
-      { "name": "underscores", "deezer": 11926479 },
-      { "name": "Frost Children", "deezer": 89837932 }
+      {
+        "name": "Ninajirachi",
+        "deezer": 12053242
+      },
+      {
+        "name": "underscores",
+        "deezer": 11926479
+      },
+      {
+        "name": "Frost Children",
+        "deezer": 89837932
+      }
     ]
   },
   "boom-bap": {
     "title": "boom bap",
     "color": "orange",
     "items": [
-      { "name": "Westside Gunn", "deezer": 8323782 },
-      { "name": "MIKE", "deezer": 142759 },
-      { "name": "Earl Sweatshirt", "deezer": 4073450 }
+      {
+        "name": "Westside Gunn",
+        "deezer": 8323782
+      },
+      {
+        "name": "MIKE",
+        "deezer": 142759
+      },
+      {
+        "name": "Earl Sweatshirt",
+        "deezer": 4073450
+      }
     ]
   },
   "japanese-math-rock": {
     "title": "Japanese math rock",
     "color": "teal",
     "items": [
-      { "name": "the cabs", "deezer": 1079471 },
-      { "name": "PENs+" },
-      { "name": "tricot", "deezer": 1693096 }
+      {
+        "name": "the cabs",
+        "deezer": 1079471
+      },
+      {
+        "name": "PENs+"
+      },
+      {
+        "name": "tricot",
+        "deezer": 1693096
+      }
     ]
   },
   "tokyo-ghoul": {
@@ -39,5 +73,12 @@
     "note": "Sui Ishida. still my favorite, and the reason i learned to draw.",
     "color": "red",
     "cover": "/images/shoutouts/tokyo-ghoul.jpg"
+  },
+  "mira": {
+    "title": "Mira Vale",
+    "note": "two days and 24+ hours of iterating to get her here.",
+    "color": "teal",
+    "cover": "/images/shoutouts/mira.jpg",
+    "video": "/images/shoutouts/mira.mp4"
   }
 }

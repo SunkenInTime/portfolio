@@ -13,11 +13,11 @@ const el = (name, attrs = {}, parent) => { const n = document.createElementNS(NS
 const pegAt = (r, i) => ({ x: CX + (i - r / 2) * DX, y: TOP + r * DY });
 const binX = (k) => CX + (k - ROWS / 2) * DX;
 
-export function plinko(host) {
+export default function plinko(host) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  host.classList.add('plinko');
+  host.classList.add('toy', 'plinko');
   host.innerHTML = `
-    <div class="plinko-bar">
+    <div class="toy-bar">
       <button type="button" class="pill" data-do="drop" data-c="blue">Drop 20</button>
       <label class="switch"><input type="checkbox" data-do="steer"><i></i><span>AGENTS.md</span></label>
       <button type="button" class="pill" data-do="clear" data-c="red">Clear</button>

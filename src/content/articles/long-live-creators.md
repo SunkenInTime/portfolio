@@ -60,11 +60,15 @@ Keep the six.
 
 Just because a tool makes it faster to get started does not mean you are supposed to care less. What happens when someone who already loves a craft, who already obsesses over tiny details, keeps the six hours and spends all of that extra bandwidth pushing past what used to be their limit?
 
+<figure data-toy="six"></figure>
+
 Every time a creative medium gets a massive jump in leverage, whether it is game engines, DAWs, digital painting, or modern UI frameworks, the same thing happens. At first, the floor drops, and a wave of cheap, generic work floods in. It feels overwhelming.
 
 And then the reference point moves.
 
 Audiences don't freeze their expectations at the old bar and applaud people for doing half the work. People develop an eye for defaults very quickly. What felt impressive two years ago starts to look cheap the moment everyone can generate it in thirty seconds. The bar for what actually moves people climbs upward to match whatever the most obsessed creators are able to build by keeping the six hours.
+
+<figure data-toy="bar"></figure>
 
 Which brings me to the other side of that same coin, and I mean this with genuine respect for anyone who makes things.
 
@@ -88,6 +92,8 @@ I know my way around code, and I have taste I can iterate toward over time. They
 
 There is an enormous difference between telling a model *"this jump feels weird"* and knowing how to ask for coyote time, input buffering, and heavier fall gravity. Or between saying *"make the lighting look moody"* and knowing how rim lighting, color contrast, and negative space actually shape a frame.
 
+<figure data-toy="coyote"></figure>
+
 And it isn't strictly about following textbook traditional art principles either, because plenty of incredible artists break or ignore traditional rules on purpose. What actually unlocks the ceiling is how you frame and think about your craft. You cannot imagine what you have never explored, and you cannot navigate a vision without the intuition you build from genuinely studying and caring about the medium.
 
 A lot of skilled people assume AI work is an uneditable black box, that you hit a button, get some brittle mess with broken orientations, and either live with it or rebuild the whole chain by hand. I don't blame anyone for thinking that, because the loudest clips on the internet are viral one-shot demos that make it look like a slot machine.
@@ -106,7 +112,9 @@ Working well with AI is that same creative loop, just widened from one path to a
 
 Instead of spending a week committing to a single UI layout, a single visual style, or a single mechanic and hoping it clicks, you can explore ten or a hundred rough directions in an afternoon. You throw away ninety-five of them, mine the weird one that actually has a pulse, and pour your real focus into pushing it somewhere nobody expected. The process didn't disappear. Ideation just got vastly wider.
 
-When I worked on getting Astra and a mix of other models to build a single 3D character, I didn't type one sentence and call it a day. I spent over two days, more than twenty-four hours, iterating relentlessly over the tiniest details until it finally met my bar. You see other artists going through eighteen versions of a single model or building hybrid pipelines across video, rigging, and engine code just to get the movement to feel right.
+<figure data-toy="paths"></figure>
+
+When I worked on getting Astra and a mix of other models to build <span data-shout="mira">a single 3D character</span>, I didn't type one sentence and call it a day. I spent over two days, more than twenty-four hours, iterating relentlessly over the tiniest details until it finally met my bar. You see other artists going through eighteen versions of a single model or building hybrid pipelines across video, rigging, and engine code just to get the movement to feel right.
 
 Making it easier to start didn't make me stop caring sooner. It gave me more bandwidth to obsess over the edges.
 

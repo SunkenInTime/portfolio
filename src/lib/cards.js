@@ -12,7 +12,7 @@ const person = (p, handle) => (p.avatar ? `<img class="face" src="${esc(p.avatar
 const project = (p) => `<div class="meta">${p.stat ? `<span class="stat">${esc(p.stat)}</span>` : ''}<span>${esc(p.year)}</span></div>`
   + `<b>${esc(p.title)}</b><span>${esc(p.blurb)}</span>${p.image ? `<img class="shot" src="${esc(p.image)}" alt="">` : ''}`;
 
-const shout = (s) => (s.cover ? `<img class="cover" src="${esc(s.cover)}" alt="">` : '')
+const shout = (s) => (s.video ? `<video class="clip" src="${esc(s.video)}"${s.cover ? ` poster="${esc(s.cover)}"` : ''} muted loop playsinline></video>` : s.cover ? `<img class="cover" src="${esc(s.cover)}" alt="">` : '')
   + `<div class="what"><b>${esc(s.title)}</b>${s.note ? `<span>${esc(s.note)}</span>` : ''}</div>`
   + (s.items.length ? `<ul>${s.items.map((i) => `<li>${i.image ? `<img src="${esc(i.image)}" alt="" width="40" height="40">` : `<i>${esc(i.name.slice(0, 1))}</i>`}<div><b>${esc(i.name)}</b>${i.note ? `<span>${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>` : '');
 
@@ -20,7 +20,7 @@ const shout = (s) => (s.cover ? `<img class="cover" src="${esc(s.cover)}" alt=""
  * @param {Element} root where to look for links
  * @param {{ people?: Record<string, { name: string, note: string, color: string, avatar: string|null }>,
  *           projects?: { id: string, title: string, blurb: string, stat: string|null, year: string, color: string, image: string|null, sites: string[] }[],
- *           shouts?: Record<string, { title: string, note: string|null, color: string, cover: string|null, items: { name: string, note: string|null, image: string|null }[] }> }} lists
+ *           shouts?: Record<string, { title: string, note: string|null, color: string, cover: string|null, video?: string|null, items: { name: string, note: string|null, image: string|null }[] }> }} lists
  */
 export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
   const card = document.createElement('div');
@@ -48,13 +48,14 @@ export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
     card.style.setProperty('--y', `${above ? r.top - h - gap : r.bottom + gap}px`);
     card.style.setProperty('--from', `${r.left + r.width / 2 - x}px ${above ? '100%' : '0%'}`); // it grows out of the link
   };
-  const show = (a, what) => { shown = a; card.dataset.c = what.color; card.dataset.kind = what.kind; card.innerHTML = what.html; place(a); card.classList.add('on'); };
-  const hide = (a) => { if (shown === a) { shown = null; card.classList.remove('on'); } };
+  const show = (a, what) => { shown = a; card.dataset.c = what.color; card.dataset.kind = what.kind; card.innerHTML = what.html; place(a); card.classList.add('on'); const clip = card.querySelector('video'); if (clip) clip.play().catch(() => {}); };
+  const hide = (a) => { if (shown === a) { shown = null; card.classList.remove('on'); const clip = card.querySelector('video'); if (clip) clip.pause(); } };
 
   /** `el` brings out the card `what` under the pointer or with keyboard focus. */
   const bind = (el, what) => {
     let warmed = false;
     const warm = () => { if (!warmed) { what.pictures.forEach((src) => { new Image().src = src; }); warmed = true; } };
+    if (what.clip) fetch(what.clip).catch(() => {}); // a clip is fetched ahead, so it is moving the moment its card is out
     el.setAttribute('aria-description', what.says);
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { warm(); show(el, what); } });
     el.addEventListener('pointerleave', () => hide(el));
@@ -68,7 +69,7 @@ export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
     // not a link, so it has to say for itself that it does something: its colour, and a place in the tab order
     el.classList.add('shout'); el.dataset.c = s.color; el.tabIndex = 0;
     const names = s.items.map((i) => i.name).join(', ');
-    bind(el, { kind: 'shout', color: s.color, html: shout(s), pictures: [s.cover, ...s.items.map((i) => i.image)].filter(Boolean), says: [s.title, s.note, names].filter(Boolean).join(': ') });
+    bind(el, { kind: 'shout', color: s.color, html: shout(s), pictures: [s.cover, ...s.items.map((i) => i.image)].filter(Boolean), clip: s.video, says: [s.title, s.note, names].filter(Boolean).join(': ') });
   });
   addEventListener('scroll', () => { if (shown) place(shown); }, { passive: true });
   // a page left by clicking a link is kept in memory with its card out, and Back would bring it back like that

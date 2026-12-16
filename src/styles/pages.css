@@ -170,6 +170,39 @@ html[data-theme="dark"] { --read: #d6d6d6; --slab: #2a2a2a; }
 .bin.want .bar { fill: var(--c); }
 .bin.want text { fill: var(--fg); }
 
+/* ---------- a draft: a page someone was sent before it is published ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.reader header { position: relative; }
+/* stamped, in red ink, a little crooked. It comes down hard, and it can be picked up. */
+.stamp { position: absolute; right: -14px; top: 34px; z-index: 3; padding: 4px 16px 7px; border: 5px solid var(--red); border-radius: 12px; outline: 2px solid var(--red); outline-offset: 3px; color: var(--red); text-align: center; line-height: 1;
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+  translate: var(--dx, 0px) var(--dy, 0px); rotate: var(--rot, -9deg); transition: scale .4s var(--spring), rotate .4s var(--spring); animation: stamp .45s cubic-bezier(.3, 0, .2, 1) .5s backwards; }
+.stamp b { display: block; font-size: 40px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.stamp span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin-top: 4px; }
+.stamp.drag { scale: 1.08; cursor: grabbing; }
+@keyframes stamp { 0% { scale: 2.6; opacity: 0; } 55% { scale: .92; opacity: 1; } 78% { scale: 1.04; } }
+/* a note taped in the right margin, where the section marker is on the left; it stays with you as you read */
+.aside { position: absolute; left: 100%; top: 0; bottom: 0; width: 200px; margin-left: max(48px, calc((var(--bleed) - 720px) / 2 + 40px)); }
+.taped { position: sticky; top: 32vh; background: var(--yellow); color: #4a3300; padding: 30px 16px 16px; border-radius: 3px; rotate: 3deg; font-size: 14px; line-height: 1.4; filter: drop-shadow(0 2px 3px #00000040); transition: rotate .4s var(--spring); }
+.taped:hover { rotate: -1deg; }
+.taped::before { content: ''; position: absolute; left: 50%; top: -11px; width: 74px; height: 24px; translate: -50% 0; rotate: -4deg; background: #ffffff73; } /* the tape */
+.taped b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.taped p { margin-top: 8px; }
+.taped a { display: inline-block; margin-top: 12px; background: #4a3300; color: var(--yellow); font-weight: 700; padding: 5px 12px 6px; border-radius: var(--r-pill); transition: scale .35s var(--spring), rotate .35s var(--spring); }
+.taped a:hover { scale: 1.06; rotate: -2deg; }
+/* and at the end it asks */
+.ask { background: var(--elev); border-radius: var(--r-m); padding: 24px 26px 26px; }
+.ask h2 { font-size: 27px; line-height: 1.15; font-weight: 780; letter-spacing: -.015em; color: var(--fg); }
+.ask p { margin-top: 8px; font-size: 17px; }
+.ask div { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.ask .pill { background: var(--c); color: var(--ink); }
+.ask b { color: var(--fg); font-weight: 400; }
+@media (max-width: 1180px) { /* no margin to tape it in: the note sits under the title */
+  .aside { position: static; width: auto; margin: 30px 0 -8px; display: flex; }
+  .taped { position: relative; top: auto; width: 250px; rotate: 2deg; }
+}
+@media (max-width: 600px) { .stamp { right: -4px; top: -30px; } .stamp b { font-size: 28px; } }
+
 /* after the article */
 .after { margin-top: 72px; }
 .after .sec { display: flex; justify-content: space-between; align-items: baseline; }
@@ -209,4 +242,5 @@ html[data-theme="dark"] { --read: #d6d6d6; --slab: #2a2a2a; }
   .np .spin { animation: none; }
   .me img, .pill, .reader .cover img, .reader .cover .burnfx, .lost img, .prose a, .cards .latest { transition: none; }
   .linkcard, .peg .dot, .peg .paddle, .bin .bar, .switch i::after { transition: none; }
+  .stamp { animation: none; transition: none; } .taped, .taped a { transition: none; }
 }

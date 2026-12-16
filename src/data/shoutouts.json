@@ -20,7 +20,9 @@
     "title": "boom bap",
     "color": "orange",
     "items": [
-      { "name": "Westside Gunn", "deezer": 8323782 }
+      { "name": "Westside Gunn", "deezer": 8323782 },
+      { "name": "MIKE", "deezer": 142759 },
+      { "name": "Earl Sweatshirt", "deezer": 4073450 }
     ]
   },
   "japanese-math-rock": {

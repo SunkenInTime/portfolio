@@ -4,6 +4,7 @@ import Site from '../../layouts/Site.astro';
 import Extras from '../../components/Extras.astro';
 import { formatDate, readingTime } from '../../lib/meta';
 import { cover, monthYear, articleColor, carry } from '../../lib/home-data';
+import { EMAIL, contacts } from '../../lib/links';
 
 export async function getStaticPaths() {
   const entries = await getCollection('articles');
@@ -22,7 +23,11 @@ const color = articleColor(entry, all);
 // what to read after this one: the next older article, or the newest when this is the oldest
 const at = listed.findIndex((a) => a.id === entry.id);
 const next = listed.filter((a) => a.id !== entry.id)[at < 0 ? 0 : at % Math.max(1, listed.length - 1)];
-const kind = entry.data.draft ? 'draft · shared for feedback' : entry.data.archived ? 'archived' : 'writing';
+const draft = entry.data.draft;
+const kind = entry.data.archived ? 'archived' : 'writing';
+// a draft is a page someone was sent: it is stamped, and it asks them what they think
+const notes = `mailto:${EMAIL}?subject=${encodeURIComponent(`Notes on "${entry.data.title}"`)}`;
+const discord = contacts.find((c) => c.label === 'Discord')?.handle;
 ---
 
 <Site
@@ -35,14 +40,31 @@ const kind = entry.data.draft ? 'draft · shared for feedback' : entry.data.arch
   <article class="reader" data-c={color} data-effect={entry.data.effect}>
     <aside class="toc" id="toc" aria-label="Sections"><div class="toc-inner" id="toc-inner"></div></aside>
     <header>
-      <div class="kick"><span class="chip">{kind}</span><span>{formatDate(entry.data.date)} · {readingTime(entry.body)}</span></div>
+      {draft && <div class="stamp" id="stamp" aria-hidden="true"><b>Draft</b><span>not out yet</span></div>}
+      <div class="kick">{draft ? <span class="sr">Draft, not published yet.</span> : <span class="chip">{kind}</span>}<span>{formatDate(entry.data.date)} · {readingTime(entry.body)}</span></div>
       <h1 class="title">{entry.data.title}</h1>
       {entry.data.image && <div class="cover"><img src={entry.data.image} alt="" style={carry('cover', entry.id)} /></div>}
     </header>
+    {draft && (
+      <aside class="aside" aria-label="About this draft">
+        <div class="taped">
+          <b>you're early.</b>
+          <p>this one isn't published yet. i sent you the link because i want to know what you think. be honest.</p>
+          <a href={notes}>tell me what you think</a>
+        </div>
+      </aside>
+    )}
     <div class="prose" id="prose">
       <Content />
     </div>
-    {next && (
+    {draft && (
+      <section class="after ask">
+        <h2>That's the draft.</h2>
+        <p>What landed, what dragged, what's wrong? Two lines is plenty.</p>
+        <div><a class="pill" data-c="yellow" href={notes}>email me your notes</a>{discord && <span>or Discord: <b>{discord}</b></span>}</div>
+      </section>
+    )}
+    {next && !draft && (
       <nav class="after" aria-label="More writing">
         <h2 class="sec"><span>Read next</span><a href="/articles/">all writing →</a></h2>
         <a class="latest" href={`/articles/${next.id}/`}>
@@ -61,6 +83,8 @@ const kind = entry.data.draft ? 'draft · shared for feedback' : entry.data.arch
 
 <script>
   import { sectionMarker } from '../../lib/toc.js';
+  import { pickUp } from '../../lib/sticker.js';
+  const stamp = document.getElementById('stamp'); if (stamp) pickUp(stamp, -9);
   const aside = document.getElementById('toc'), inner = document.getElementById('toc-inner'), prose = document.getElementById('prose');
   if (aside && inner && prose) {
     const m = sectionMarker(inner, prose, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });

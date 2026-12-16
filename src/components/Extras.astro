@@ -2,7 +2,9 @@
 /*
   What a piece of writing can have beyond its words (see src/lib/extras.js):
     cards   a link to x.com/<handle> shows that person's card, for everyone in src/data/people.json;
-            a link to one of the projects (/projects/<id>/, or a site named in its `sites`) shows that project's card
+            a link to one of the projects (/projects/<id>/, or a site named in its `sites`) shows that project's card;
+            <span data-shout="edm">EDM</span> in the markdown shows that entry of src/data/shoutouts.json: a card
+            of artists, or of one thing with its cover (run `node dev/shoutouts.mjs` to fetch artist pictures)
     effect  front matter `effect: fire` puts a fire in the corner that grows as you read
     toys    <figure data-toy="plinko"> in the markdown becomes a board you can play with
   Put this inside the reader; pass the markdown body so only what it links to is sent to the page.
@@ -11,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection } from 'astro:content';
 import people from '../data/people.json';
+import shoutouts from '../data/shoutouts.json';
 import { cover } from '../lib/home-data';
 
 interface Props {
@@ -37,8 +40,22 @@ const projectsHere = (await getCollection('projects'))
     year: String(p.data.date.getUTCFullYear()), color: p.data.color, image: cover(p.data.image, 'row') ?? null, sites: p.data.sites,
   }));
 
-const cards = { people: peopleHere, projects: projectsHere };
-const any = Object.keys(peopleHere).length > 0 || projectsHere.length > 0;
+// the same rule dev/shoutouts.mjs names the pictures by
+const slug = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const pictured = (file: string) => (fs.existsSync(path.join(process.cwd(), 'public', file)) ? file : null);
+type Shout = { title: string; note?: string; color: string; cover?: string; video?: string; items?: { name: string; note?: string }[] };
+const asked = new Set([...body.matchAll(/data-shout="([a-z0-9-]+)"/g)].map((m) => m[1]));
+const shoutsHere = Object.fromEntries(
+  Object.entries(shoutouts as Record<string, Shout>)
+    .filter(([id]) => asked.has(id))
+    .map(([id, s]) => [id, {
+      title: s.title, note: s.note ?? null, color: s.color, cover: s.cover ? pictured(s.cover) : null, video: s.video ? pictured(s.video) : null,
+      items: (s.items ?? []).map((i) => ({ name: i.name, note: i.note ?? null, image: pictured(`/images/shoutouts/${slug(i.name)}.jpg`) })),
+    }]),
+);
+
+const cards = { people: peopleHere, projects: projectsHere, shouts: shoutsHere };
+const any = Object.keys(peopleHere).length > 0 || projectsHere.length > 0 || Object.keys(shoutsHere).length > 0;
 ---
 
 {any && <script type="application/json" id="cards" set:html={JSON.stringify(cards).replace(/</g, '\\u003c')} />}

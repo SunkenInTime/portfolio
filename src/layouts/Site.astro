@@ -1,7 +1,9 @@
 ---
-/* Shell for every page except the home: top row, content, shared footer with the now-playing line. */
-import '../styles/site.css';
+/* Shell for every page except the home: the penguin and three pills on top, the page, then a footer with the now-playing line. */
+import '../styles/swiss.css';
+import '../styles/pages.css';
 import { HEAD_SCRIPT } from '../lib/theme.js';
+import { TRANSITION_SCRIPT } from '../lib/transitions.js';
 import { links } from '../lib/links';
 
 interface Props {
@@ -9,16 +11,18 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  /** which top-nav word is the current section */
+  /** which pill is the current section */
   section?: 'work' | 'writing' | 'contact';
+  /** the work shelf needs the full width; everything else is a reading column */
+  wide?: boolean;
 }
 
-const { title, description = 'Dara Adedeji. I build software, film myself doing it, and occasionally write about why.', image, noindex = false, section } = Astro.props;
+const { title, description = 'Dara Adedeji. I build software, film myself doing it, and occasionally write about why.', image, noindex = false, section, wide = false } = Astro.props;
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const nav = [
-  { name: 'work', url: '/projects/' },
-  { name: 'writing', url: '/articles/' },
-  { name: 'contact', url: '/contact/' },
+  { name: 'work', url: '/projects/', color: 'blue' },
+  { name: 'writing', url: '/articles/', color: 'yellow' },
+  { name: 'contact', url: '/contact/', color: 'pink' },
 ];
 ---
 
@@ -38,40 +42,32 @@ const nav = [
     <link rel="icon" href="/images/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="theme-color" content="#fcfcfc" />
     <script is:inline set:html={HEAD_SCRIPT} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+    <script is:inline set:html={TRANSITION_SCRIPT} />
+    <link rel="preload" href="/fonts/allo.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="site">
+    <div class:list={['site', { wide }]}>
       <header class="top">
-        <a class="me u" href="/">dara adedeji</a>
-        <nav aria-label="Sections">
+        <a class="me" href="/"><img src="/images/penguin-sticker.webp" alt="" width="420" height="507" /><span>Dara Adedeji</span></a>
+        <nav class="pills" aria-label="Sections">
           {nav.map((n) => (
-            <a class="u" href={n.url} aria-current={section === n.name ? 'page' : undefined}>{n.name}</a>
+            <a class="pill" href={n.url} data-c={n.color} aria-current={section === n.name ? 'page' : undefined}>{n.name}</a>
           ))}
         </nav>
       </header>
 
-      <slot />
+      <main><slot /></main>
 
       <footer class="foot">
-        <a class="now" id="now" href="#" target="_blank" rel="noopener" aria-live="polite">
-          <img alt="" id="now-art" />
+        <a class="np" id="now" target="_blank" rel="noopener" aria-live="polite">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.5" fill="#ff375f" /><circle r="8" fill="none" stroke="#d81e45" /><g class="spin"><circle r="4.6" fill="#ffd60a" /><rect x="-.9" y="-10.4" width="1.8" height="3.6" rx=".9" fill="#ffc2cf" /></g><circle r="1.2" fill="#7a2e00" /></svg>
           <span><b id="now-track"></b> · <span id="now-artist"></span></span>
-          <span class="bar"><i id="now-bar"></i></span>
         </a>
         <div class="links">
-          {links.map((l, i) => (
-            <>
-              {i > 0 && <span>·</span>}
-              <a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a>
-            </>
-          ))}
-          <span>·</span>
-          <button class="theme" id="theme" type="button" aria-label="Switch theme">dark</button>
+          {links.map((l) => <a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a>)}
+          <button id="theme" type="button" aria-label="Switch theme">dark</button>
         </div>
       </footer>
     </div>
@@ -79,9 +75,12 @@ const nav = [
     <script>
       import { startNowPlaying } from '../lib/now.js';
       import { themeButton } from '../lib/theme.js';
+      import { coverOnHover } from '../lib/peek.js';
       const $ = (id) => document.getElementById(id);
       const tb = $('theme'); if (tb) themeButton(tb);
-      startNowPlaying({ now: $('now'), art: $('now-art'), track: $('now-track'), artist: $('now-artist'), bar: $('now-bar') }, import.meta.env.PUBLIC_API_BASE || '');
+      coverOnHover(document.querySelectorAll('[data-cover]'));
+      const now = $('now');
+      if (now) startNowPlaying({ now, track: $('now-track'), artist: $('now-artist') }, import.meta.env.PUBLIC_API_BASE || '');
     </script>
   </body>
 </html>

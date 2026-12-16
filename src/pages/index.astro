@@ -1,79 +1,169 @@
 ---
+import { getCollection } from 'astro:content';
 import Home from '../layouts/Home.astro';
+import { links, work, YOUTUBE_URL } from '../lib/links';
+import { cover, monthYear, compact, carry, articleColor } from '../lib/home-data';
+import { elsewhere } from '../lib/elsewhere';
+import people from '../data/people.json';
 
-import { links } from '../lib/links';
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.rank - b.data.rank || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const lead = projects.find((p) => p.data.home === 'lead');
+const tiles = projects.filter((p) => p.data.home === 'tile');
+const earlier = projects.filter((p) => p.data.home === 'list');
+
+const every = await getCollection('articles'); // colours are worked out over all of them, listed or not
+const articles = every.filter(({ data }) => !data.draft && !data.archived).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [latest, ...older] = articles;
+
+const year = (p: (typeof projects)[number]) => p.data.date.getUTCFullYear();
+// the people the work list names, for their cards (lib/cards.js)
+const known = people as Record<string, { name: string; note: string; color: string }>;
+const named = Object.fromEntries(work.filter((w) => w.who && known[w.who]).map((w) => [w.who, { ...known[w.who!], avatar: `/images/people/${w.who}.jpg` }]));
+
+// the record: flat fills and stacked layers for thickness, no gradients
+const R = 150;
+const edge = Array.from({ length: 12 }, (_, i) => 12 - i);
+const grooves = [138, 126, 114, 102, 90, 78];
 ---
 
 <Home title="Dara Adedeji">
-  <canvas class="flock" id="flock" aria-hidden="true"></canvas>
-  <main class="home">
-    <div class="me">
-      <div class="portrait" id="portrait">
-        <canvas id="focus" aria-hidden="true"></canvas>
-        <canvas id="ring" aria-hidden="true"></canvas>
-        <img src="/images/myProfile.jpg" alt="Dara's avatar, a penguin plush in dungarees" width="223" height="223" />
-      </div>
+  <div class="wrap">
+    <aside class="side">
+      <div class="peng" id="peng"><img src="/images/penguin-sticker.webp" alt="Dara's avatar, a penguin plush in dungarees" width="420" height="507" /></div>
       <h1>Dara Adedeji</h1>
-      <p class="line">I build software, film myself doing it, and occasionally write about why.</p>
-      <nav aria-label="Sections">
-        <a href="/projects/">work</a>
-        <a href="/articles/">writing</a>
-        <a href="/contact/">contact</a>
-      </nav>
-    </div>
-  </main>
+      <p class="say">
+        I <a href="/projects/" data-go="build" data-c="blue">build software</a>,
+        <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer me" data-c="red">film myself <span aria-hidden="true">↗</span></a> doing it, and occasionally
+        <a href="/articles/" data-go="write" data-c="yellow">write</a> about why.
+      </p>
 
-  <footer class="foot">
-    <a class="now" id="now" href="#" target="_blank" rel="noopener" aria-live="polite">
-      <img alt="" id="now-art" />
-      <span><b id="now-track"></b> · <span id="now-artist"></span></span>
-      <span class="bar"><i id="now-bar"></i></span>
-    </a>
-    <div class="links">
-      {links.map((l, i) => (
-        <>
-          {i > 0 && <span>·</span>}
-          <a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a>
-        </>
-      ))}
-      <span>·</span>
-      <button class="theme" id="theme" type="button" aria-label="Switch theme">dark</button>
-    </div>
-  </footer>
+      <div class="player" id="player">
+      <a class="music" id="now" target="_blank" rel="noopener" aria-live="polite">
+        <span class="lbl"><span class="idle">Spotify</span><span class="live">Now playing</span></span>
+        <span class="track"><span class="idle">Nothing playing</span><span class="live" id="now-track"></span></span>
+        <span class="who"><span class="idle">right now</span><span class="live" id="now-artist"></span></span>
+        <svg class="record" viewBox="-170 -160 330 340" aria-hidden="true">
+          {edge.map((i) => <circle r={R} cx={(i * -1.1).toFixed(1)} cy={(i * 1.5).toFixed(1)} fill="#a30f33" />)}
+          <circle r={R} fill="#ff8aa0" />
+          <circle r={R - 5} cx="-2.5" cy="3.4" fill="#ff375f" />
+          {grooves.map((r) => <circle r={r} fill="none" stroke="#d81e45" stroke-width="2.5" />)}
+          <g class="spin">
+            <circle r="58" fill="#ffd60a" />
+            <path id="record-label-path" d="M0,-40a40,40 0 1,1 -.01,0" fill="none" />
+            <text font-size="13" font-weight="800" fill="#7a2e00" letter-spacing="1.5"><textPath id="now-label" href="#record-label-path" textLength="240" lengthAdjust="spacingAndGlyphs">SIDE A · SIDE A · SIDE A · SIDE A ·</textPath></text>
+            <rect x="-4" y="-132" width="8" height="26" rx="4" fill="#ffc2cf" />
+          </g>
+          <circle r="9" fill="#7a2e00" />
+        </svg>
+      </a>
+      </div>
+
+      <h2 class="sec">Worked at</h2>
+      <div class="rows">
+        {work.map((w) => (
+          <div class="row rich"><b>{w.place}</b><em>{w.when}</em>
+            <span class="d">{w.role}{w.who && known[w.who] && <>{' '}<a class="mention" data-c={known[w.who].color} href={`https://x.com/${w.who}`} target="_blank" rel="noopener noreferrer">{known[w.who].name}</a></>}</span>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="sec">Elsewhere</h2>
+      <div class="rows">
+        {elsewhere.map((l) => {
+          const inside = l.count
+            ? <><b>{l.label}</b><span>{l.handle}</span><em title={`${l.count.toLocaleString('en-US')} ${l.unit}`}>{compact(l.count)}</em></>
+            : <><b>{l.label}</b><em>{l.handle}</em></>;
+          if (!l.url) return <div class="row">{inside}</div>;
+          const out = !l.url.startsWith('mailto:');
+          return <a class="row" href={l.url} target={out ? '_blank' : undefined} rel={out ? 'noopener noreferrer me' : undefined}>{inside}</a>;
+        })}
+      </div>
+    </aside>
+
+    <main class="feed" id="feed">
+      <section data-k="build">
+        <h2 class="sec">Building now</h2>
+        {lead && (
+          <a class="tile lead" href={`/projects/${lead.id}/`} data-c={lead.data.color} style={carry('tile', lead.id)}>
+            <div class="meta"><span class="stat">{lead.data.stat ?? lead.data.status}</span><span>{year(lead)}{lead.data.note && ` · ${lead.data.note}`}</span></div>
+            <h3>{lead.data.short ?? lead.data.title}</h3>
+            <p>{lead.data.blurb ?? lead.data.tagline}</p>
+            {lead.data.image && <img src={cover(lead.data.image, 'tile')} alt="" />}
+          </a>
+        )}
+        <div class="pair">
+          {tiles.map((p) => (
+            <a class="tile" href={`/projects/${p.id}/`} data-c={p.data.color} style={carry('tile', p.id)}>
+              <div class="meta"><span class="stat">{p.data.stat ?? p.data.status}</span><span>{year(p)}{p.data.note && ` · ${p.data.note}`}</span></div>
+              <h3>{p.data.short ?? p.data.title}</h3>
+              <p>{p.data.blurb ?? p.data.tagline}</p>
+              {p.data.image && <img src={cover(p.data.image, 'tile')} alt="" />}
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section data-k="write">
+        <h2 class="sec">Writing about why</h2>
+        {latest && (
+          <a class="latest" href={`/articles/${latest.id}/`}>
+            <div>
+              <span class="lbl">Latest · {monthYear(latest.data.date)}</span>
+              <h3>{latest.data.title}</h3>
+              {latest.data.description && <p>{latest.data.description}</p>}
+            </div>
+            {latest.data.image && <img src={cover(latest.data.image, 'row')} alt="" loading="lazy" style={carry('cover', latest.id)} />}
+          </a>
+        )}
+        <div class="rows">
+          {older.slice(0, 6).map((a) => (
+            <a class="row long" href={`/articles/${a.id}/`} data-c={articleColor(a, every)} data-cover={cover(a.data.image, 'row')}><b>{a.data.title}</b><em>{monthYear(a.data.date)}</em></a>
+          ))}
+        </div>
+      </section>
+
+      <section data-k="build">
+        <h2 class="sec">Earlier</h2>
+        <div class="rows">
+          {earlier.map((p) => (
+            <a class="row" href={`/projects/${p.id}/`} data-c={p.data.color} data-cover={cover(p.data.image, 'row')}><b>{p.data.short ?? p.data.title}</b><span>{p.data.blurb ?? p.data.tagline}</span><em>{p.data.stat ?? year(p)}<i class="sw"></i></em></a>
+          ))}
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="links">
+          {links.filter((l) => l.home === 'foot').map((l) => <a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a>)}
+          <button id="theme" type="button" aria-label="Switch theme">dark</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+  {Object.keys(named).length > 0 && <script type="application/json" id="cards" set:html={JSON.stringify({ people: named, projects: [] })} />}
 </Home>
 
 <script>
-  import { focusAvatar } from '../lib/soft.js';
-  import { albumRing } from '../lib/ring.js';
-  import { startFlock } from '../lib/flock.js';
-  import { startNowPlaying } from '../lib/now.js';
+  import { pickUp, sentenceNav, nowPlayingCard } from '../lib/home.js';
+  import { coverOnHover } from '../lib/peek.js';
   import { themeButton } from '../lib/theme.js';
-
-  const portrait = document.getElementById('portrait');
-  const canvas = document.getElementById('focus');
-  const ringCanvas = document.getElementById('ring');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ring = null;
-  if (portrait && canvas instanceof HTMLCanvasElement && !still) {
-    try {
-      if (focusAvatar(canvas, '/images/myProfile.jpg')) portrait.classList.add('live');
-      if (ringCanvas instanceof HTMLCanvasElement) ring = albumRing(ringCanvas, { reducedMotion: still });
-    } catch {
-      /* no WebGL: the plain avatar stays, no ring */
-    }
-  }
-
-  const flockCanvas = document.getElementById('flock');
-  const me = document.querySelector('.me');
-  const foot = document.querySelector('.foot');
-  const flock = !still && flockCanvas instanceof HTMLCanvasElement && me ? startFlock(flockCanvas, foot ? [me, foot] : me) : null;
+  import { startEntrance } from '../lib/entrance.js';
 
   const $ = (id) => document.getElementById(id);
+  const settled = startEntrance();
+  const peng = $('peng'); if (peng) pickUp(peng);
+  // a left column taller than the window sticks by its bottom edge instead of its top, so every row can be reached
+  const side = document.querySelector('.side');
+  if (side instanceof HTMLElement) {
+    const fit = () => side.style.setProperty('--side-top', `${Math.min(48, innerHeight - side.offsetHeight - 24)}px`);
+    fit(); addEventListener('resize', fit);
+  }
+  coverOnHover(document.querySelectorAll('[data-cover]'));
+  const feed = $('feed'); if (feed) sentenceNav(document.querySelectorAll('[data-go]'), feed);
   const tb = $('theme'); if (tb) themeButton(tb);
-  addEventListener('themechange', () => { if (flock) flock.retheme(); });
-  startNowPlaying({ now: $('now'), art: $('now-art'), track: $('now-track'), artist: $('now-artist'), bar: $('now-bar') }, import.meta.env.PUBLIC_API_BASE || '', (t) => {
-    if (ring) ring.setTrack(t);
-    if (flock) flock.setMusic(t);
-    const now = $('now'); if (now) { now.dataset.bpm = t.bpm ? String(t.bpm) : ''; now.dataset.energy = t.energy != null ? t.energy.toFixed(2) : ''; }
-  });
+  const cards = $('cards');
+  if (cards && side) import('../lib/cards.js').then((m) => m.linkCards(side, JSON.parse(cards.textContent || '{}')));
+  const now = $('now');
+  if (now) nowPlayingCard({ now, track: $('now-track'), artist: $('now-artist'), player: $('player') }, import.meta.env.PUBLIC_API_BASE || '', settled);
 </script>

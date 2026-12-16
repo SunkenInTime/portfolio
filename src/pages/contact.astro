@@ -1,11 +1,30 @@
 ---
 import Site from '../layouts/Site.astro';
+import { elsewhere, rest } from '../lib/elsewhere';
+import { compact } from '../lib/home-data';
+
+const direct = elsewhere.filter((p) => p.label === 'Discord' || p.label === 'Email');
+const profiles = [...elsewhere.filter((p) => !direct.includes(p)), ...rest];
 ---
 
 <Site title="Contact | Dara Adedeji" section="contact">
   <section class="plain">
     <h1>Contact</h1>
-    <p>Short message or question: Discord, <b>SunkenInTime</b>.</p>
-    <p>Anything longer: <a class="u" href="mailto:daraadedeji07@gmail.com"><b>daraadedeji07@gmail.com</b></a>.</p>
+    <p class="lead">Short message or question: Discord. Anything longer: email.</p>
+    <div class="rows">
+      {direct.map((p) => p.url
+        ? <a class="row" href={p.url}><b>{p.label}</b><em>{p.handle}</em></a>
+        : <div class="row"><b>{p.label}</b><em>{p.handle}</em></div>
+      )}
+    </div>
+    <h2 class="sec">Elsewhere</h2>
+    <div class="rows" style="margin-top:0">
+      {profiles.map((p) => (
+        <a class="row" href={p.url} target="_blank" rel="noopener noreferrer me">
+          <b>{p.label}</b>
+          {p.count ? <><span>{p.handle}</span><em title={`${p.count.toLocaleString('en-US')} ${p.unit}`}>{compact(p.count)}</em></> : <em>{p.handle}</em>}
+        </a>
+      ))}
+    </div>
   </section>
 </Site>

@@ -27,13 +27,13 @@ And notice I said behavior, not intelligence. These models are already smart. Th
 
 Think of this like a Plinko board. You drop the ball at the top and it bounces off all the pegs. Your AGENTS.md is you reshaping the pegs so the ball lands in the hole you want. You're not pushing the ball. You're setting up the board so the natural fall goes your way.
 
-![Image of the plinko board](/images/agents-md-plinko.jpg)
+<figure data-toy="plinko"><img src="/images/agents-md-plinko.jpg" alt="Image of the plinko board"></figure>
 
 So give your agent your psychosis. Your specific obsessions, your scars, your taste. That's the stuff a general LLM won't assume on its own.
 
 ## let's walk through an example
 
-![Weaver running agent-built widgets beside their TSX source](/images/weaver-live-desktop.png)
+<video src="/images/weaver-demo.mp4" poster="/images/weaver-live-desktop.png" autoplay loop muted playsinline aria-label="Weaver running agent-built widgets beside their TSX source"></video>
 
 *Weaver running agent-built widgets beside their TSX source — the file below is what steered them.*
 

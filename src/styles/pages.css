@@ -1,0 +1,212 @@
+/*
+  Every page except the home: the work shelf, the writing list, the reader, contact and 404.
+  Tokens, rows, tiles, labels and the footer come from swiss.css; this adds the layouts.
+  A page or article sets its accent with data-c, which gives --c and the ink that reads on it.
+*/
+:root { --read: #2c2c2e; --slab: #1e1e1e; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+html[data-theme="dark"] { --read: #d6d6d6; --slab: #2a2a2a; }
+
+/* the header and footer are the same width on every page, so nothing in them moves when you change page;
+   the page between them is a reading column, or the full width for the work shelf */
+.site { max-width: 1128px; margin: 0 auto; padding: 24px 24px 0; min-height: 100vh; display: flex; flex-direction: column; }
+.site > * { min-width: 0; } /* long code lines must not widen the column */
+.site > main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; }
+.site.wide > main { max-width: none; }
+
+/* top: the penguin takes you home, three pills take you everywhere else */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.me { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; }
+.me img { width: 34px; height: auto; rotate: -6deg; filter: drop-shadow(0 1px 1.5px #00000040); transition: rotate .4s var(--spring), scale .4s var(--spring); }
+.me:hover img { rotate: 9deg; scale: 1.2; }
+.pills { display: flex; gap: 8px; }
+.pill { display: inline-block; background: var(--elev); color: var(--fg); padding: 6px 15px 7px; border-radius: var(--r-pill); font-weight: 600; transition: scale .35s var(--spring), rotate .35s var(--spring), background .1s, color .1s; }
+.pill:hover, .pill[aria-current] { background: var(--c); color: var(--ink); }
+.pill:hover { scale: 1.07; rotate: -2deg; }
+
+/* now playing, as one line in the footer: only there while something plays */
+.np { display: inline-flex; align-items: center; gap: 8px; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.np.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.np svg { width: 20px; height: 20px; flex: none; }
+.np .spin { transform-origin: 0 0; animation: spin 3s linear infinite; }
+.np b { font-weight: 400; color: var(--fg); }
+
+/* page heads */
+.head { margin: 72px 0 28px; }
+.head h1, .plain h1 { font-size: 38px; line-height: 1.08; font-weight: 780; letter-spacing: -.02em; color: var(--fg); }
+.head p { margin-top: 6px; }
+
+/* work: a shelf. The projects that matter are colour tiles in two sizes; the rest are small cards that turn their colour on when pointed at. */
+.shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.shelf > .tile { grid-column: span 3; height: 330px; }
+.shelf > .tile:nth-child(1) { grid-column: span 4; height: 400px; }
+.shelf > .tile:nth-child(2) { grid-column: span 2; height: 400px; }
+.shelf > .sec { grid-column: 1 / -1; margin: 30px 0 -4px; }
+.shelf > .tile.small { grid-column: span 2; height: auto; padding-bottom: 18px; background: var(--elev); color: var(--muted); transition: scale .4s var(--spring), rotate .4s var(--spring), background .12s, color .12s; }
+.tile.small h3 { font-size: 20px; margin-top: 10px; color: var(--fg); }
+.tile.small .stat { background: var(--c); color: var(--ink); }
+.tile.small:hover { background: var(--c); color: var(--ink); }
+.tile.small:hover h3 { color: inherit; }
+.tile.small:hover .stat { background: var(--ink); color: var(--c); }
+
+/* writing: the newest articles as cards (.latest, from swiss.css), each with a mark in the article's own colour
+   and its cover leaning the other way from the one above; the older ones as two-line rows under them */
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.cards + .sec { margin-top: 36px; }
+.cards .latest { margin: 0; transition: scale .4s var(--spring); }
+.cards .latest:hover { scale: 1.012; }
+.cards .latest .lbl::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); margin-right: 8px; }
+.cards .latest:nth-child(even) img { rotate: -2deg; }
+.cards .latest:nth-child(even):hover img { rotate: 2deg; }
+
+/* ---------- the reader ---------- */
+.reader { position: relative; margin-top: 72px; --bleed: min(1040px, calc(100vw - 48px)); } /* how wide pictures may go */
+.reader ::selection { background: var(--c); color: var(--ink); }
+.reader .kick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.reader .kick .chip { background: var(--c); color: var(--ink); font-weight: 700; font-size: 12px; padding: 2px 10px 3px; border-radius: var(--r-pill); }
+.reader h1.title { font-size: 46px; line-height: 1.08; font-weight: 800; letter-spacing: -.015em; color: var(--fg); margin-top: 16px; text-wrap: balance; }
+/* the cover is an object: it sits a little crooked until you point at it */
+.reader .cover { width: var(--bleed); max-width: var(--bleed); margin: 40px 0 0 calc(50% - var(--bleed) / 2); }
+.reader .cover img { width: 100%; height: auto; max-height: 560px; object-fit: cover; border-radius: var(--r-m); }
+/* the picture, and the copy of it that burns (lib/burn.js), sit and turn together */
+.reader .cover img, .reader .cover .burnfx { rotate: -.8deg; transition: rotate .5s var(--spring), scale .5s var(--spring); }
+.reader .cover:hover img, .reader .cover:hover .burnfx { rotate: .6deg; scale: 1.01; }
+
+/* a project's head is its tile, opened out */
+.phead { background: var(--c); color: var(--ink); border-radius: var(--r-m); padding: 26px 28px 30px; }
+.phead .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+.phead .stat { background: var(--ink); color: var(--c); padding: 3px 10px 4px; border-radius: var(--r-pill); }
+.phead h1 { font-size: 46px; line-height: 1.08; font-weight: 800; letter-spacing: -.015em; margin-top: 22px; text-wrap: balance; }
+.phead p { margin-top: 8px; font-size: 18px; font-weight: 500; }
+
+/* the section marker in the left margin: the penguin sits beside the section being read and springs to the next */
+.toc { position: absolute; right: 100%; top: 0; bottom: 0; width: 200px; margin-right: max(48px, calc((var(--bleed) - 720px) / 2 + 40px)); } /* sits outside the pictures' edge */
+.toc-inner { position: sticky; top: 35vh; }
+.toc[hidden] { display: none; }
+.toc-list { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; }
+.toc-list li { padding: 5px 0 5px 30px; }
+.toc-list a { display: block; transition: color .3s; }
+.toc-list a:hover, .toc-list li.on a { color: var(--fg); }
+.toc-bar { position: absolute; left: 0; top: 0; width: 22px; background: url('/images/penguin-sticker.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px #00000040); will-change: transform, height; }
+@media (max-width: 1180px) { .toc { display: none; } }
+/* while the marker is on screen, pictures stop short of it; without it they take the whole width */
+@media (min-width: 1181px) { .reader { --bleed: min(1040px, calc(100vw - 544px)); } }
+@media (min-width: 1181px) and (max-width: 1300px) { .reader { --bleed: max(720px, min(1040px, calc(100vw - 544px))); } }
+
+/* prose: brighter than the grey of labels, because this is for reading */
+.prose { margin-top: 44px; color: var(--read); font-size: 18px; line-height: 1.7; }
+.prose > * + * { margin-top: 1.2em; }
+.prose h2 { font-size: 27px; line-height: 1.2; font-weight: 780; letter-spacing: -.015em; color: var(--fg); margin-top: 2.2em; text-wrap: balance; }
+.prose h2::before { content: ''; display: inline-block; width: 13px; height: 13px; border-radius: 4.5px; background: var(--c); margin-right: 11px; translate: 0 -1px; }
+.prose h3 { font-size: 20px; line-height: 1.3; font-weight: 720; color: var(--fg); margin-top: 1.9em; }
+.prose h4 { font-size: 17px; line-height: 1.4; font-weight: 700; color: var(--fg); margin-top: 1.7em; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: .65em; }
+.prose a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 3px; border-radius: 4px; transition: background .12s, color .12s; }
+.prose a:hover { background: var(--c); color: var(--ink); text-decoration-color: transparent; box-shadow: 0 0 0 3px var(--c); }
+.prose strong { font-weight: 700; color: var(--fg); }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: .35em; }
+.prose li::marker { color: var(--c); font-weight: 700; }
+/* pictures are free of the text measure: they centre on the column and spread to the breakout width */
+.prose img, .prose video, .prose iframe, .prose figure { width: var(--bleed); max-width: var(--bleed); margin: 2.2em 0 2.2em calc(50% - var(--bleed) / 2); border-radius: var(--r-c); }
+.prose figure img, .prose figure video, .prose figure iframe { width: 100%; max-width: 100%; margin: 0; }
+.prose img { height: auto; }
+.prose iframe { aspect-ratio: 16 / 9; height: auto; border: 0; }
+.prose p > img:only-child { display: block; }
+.prose figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; text-align: center; }
+.prose blockquote { margin: 1.6em 0; padding: 16px 20px; background: var(--elev); border-radius: var(--r-c); box-shadow: inset 5px 0 var(--c); color: var(--fg); }
+/* a break is three objects in a row */
+.prose hr { border: 0; width: 13px; height: 13px; margin: 2.6em auto; border-radius: 4.5px; background: var(--c); box-shadow: -27px 0 var(--c), 27px 0 var(--c); }
+.prose code { font: 14.5px/1.5 var(--mono); background: var(--elev); padding: .12em .4em; border-radius: 6px; }
+.prose pre { background: var(--slab) !important; border-radius: var(--r-c); padding: 18px 20px; overflow-x: auto; max-width: 100%; font: 13.5px/1.65 var(--mono); }
+.prose pre code { background: none; padding: 0; font: inherit; }
+/* a quoted document is prose in a code block: it wraps to be read, where code scrolls to keep its shape */
+.prose pre[data-language="md"], .prose pre[data-language="markdown"], .prose pre[data-language="text"], .prose pre[data-language="plaintext"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.prose th, .prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-weight: 700; color: var(--fg); }
+
+/* ---------- extras: things an article can have beyond its words (components/Extras.astro) ---------- */
+
+/* the cards that come out of links (people, projects) are styled in swiss.css: the home has them too */
+
+/* a fire in the two bottom corners, and flames round the cover when it is pointed at (lib/fire.js) */
+.reader .cover { position: relative; }
+.burn { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.burnfx { position: absolute; pointer-events: none; max-width: none; }
+.reader .cover.burning img { opacity: 0; } /* its burning copy is drawn exactly over it */
+.fire { position: fixed; right: 0; bottom: 0; z-index: 5; pointer-events: none; line-height: 0; }
+.fire.left { right: auto; left: 0; scale: -1 1; } /* the same fire, mirrored into the other corner */
+.fire svg { display: block; overflow: visible; }
+.fire i { position: absolute; border-radius: 2px; }
+
+/* a board to play with (lib/plinko.js) */
+.prose figure.plinko { width: 100%; max-width: 100%; margin: 2.2em 0; background: var(--elev); border-radius: var(--r-m); padding: 16px 16px 14px; }
+.plinko-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; line-height: 1.4; }
+.plinko-bar .pill { font: inherit; font-weight: 600; border: 0; cursor: pointer; }
+.plinko-bar .pill:not(:hover) { background: var(--bg); }
+.plinko svg { display: block; width: 100%; max-width: 580px; height: auto; margin: 6px auto 0; cursor: pointer; touch-action: manipulation; font: 600 15px Allo, sans-serif; }
+.prose .plinko figcaption { text-align: left; margin-top: 4px; }
+.plinko figcaption b { color: var(--fg); font-weight: 600; }
+.switch { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); color: var(--fg); font-weight: 600; padding: 6px 15px 7px 8px; border-radius: var(--r-pill); cursor: pointer; margin-right: auto; transition: background .12s, color .12s; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch i { width: 34px; height: 20px; border-radius: 10px; background: var(--line); position: relative; flex: none; }
+.switch i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 7px; background: var(--fg); transition: translate .35s var(--spring), background .12s; }
+.switch:has(input:checked) { background: var(--c); color: var(--ink); }
+.switch:has(input:checked) i { background: #0000002e; }
+.switch:has(input:checked) i::after { translate: 14px 0; background: var(--ink); }
+.switch:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.peg .dot { fill: var(--muted); transition: scale .3s var(--spring); transform-box: fill-box; transform-origin: center; }
+.peg .paddle { fill: var(--c); scale: 0; transition: scale .35s var(--spring), rotate .45s var(--spring); transform-box: fill-box; transform-origin: center; }
+.peg[data-lean="right"] .paddle { scale: 1; rotate: 28deg; }
+.peg[data-lean="left"] .paddle { scale: 1; rotate: -28deg; }
+.peg[data-lean="right"] .dot, .peg[data-lean="left"] .dot { scale: 0; }
+.ball { fill: var(--c); }
+.bin { cursor: pointer; outline: none; }
+.bin .well { fill: var(--bg); }
+.bin .bar { fill: var(--muted); transition: y .3s var(--spring), height .3s var(--spring), fill .12s; }
+.bin text { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.bin:hover .well, .bin:focus-visible .well { stroke: var(--muted); stroke-width: 2; }
+.bin.want .well { stroke: var(--c); stroke-width: 3; }
+.bin.want .bar { fill: var(--c); }
+.bin.want text { fill: var(--fg); }
+
+/* after the article */
+.after { margin-top: 72px; }
+.after .sec { display: flex; justify-content: space-between; align-items: baseline; }
+.after .sec a { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.after .sec a:hover { color: var(--fg); }
+
+/* contact and 404 */
+.plain { margin-top: 72px; }
+.plain .lead { margin-top: 10px; font-size: 18px; max-width: 44ch; }
+.plain .rows { margin-top: 28px; max-width: 440px; }
+.lost { display: flex; align-items: flex-end; gap: 6px; }
+.lost .big { font-size: clamp(110px, 30vw, 200px); line-height: .85; font-weight: 900; letter-spacing: -.05em; color: var(--pink); }
+.lost img { width: clamp(90px, 22vw, 150px); height: auto; rotate: 97deg; translate: 4% 12%; filter: drop-shadow(0 1px 1.5px #00000040); transition: rotate .7s var(--spring); }
+.lost:hover img { rotate: -6deg; }
+
+@media (max-width: 800px) {
+  .shelf > .tile, .shelf > .tile:nth-child(1), .shelf > .tile:nth-child(2), .shelf > .tile.small { grid-column: 1 / -1; }
+  .shelf > .tile:not(.small), .shelf > .tile:nth-child(1), .shelf > .tile:nth-child(2) { height: 300px; }
+}
+@media (max-width: 600px) {
+  .site { padding: 18px 20px 0; }
+  .me span { display: none; } /* the penguin alone is the way home when there is no room for the name */
+  .pill { padding: 5px 12px 6px; }
+  .head, .reader, .plain { margin-top: 48px; }
+  .reader { --bleed: 100%; } /* pictures sit flush with the text on phones */
+  .reader h1.title, .phead h1 { font-size: 32px; }
+  .reader .cover { margin-top: 28px; }
+  .phead { padding: 20px 20px 24px; }
+  .prose { font-size: 17px; margin-top: 32px; }
+  .prose h2 { font-size: 23px; }
+  .prose pre { padding: 14px 16px; font-size: 13px; }
+  .prose table { display: block; overflow-x: auto; }
+  .foot { flex-direction: column; align-items: flex-start; }
+  .foot .links { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np .spin { animation: none; }
+  .me img, .pill, .reader .cover img, .reader .cover .burnfx, .lost img, .prose a, .cards .latest { transition: none; }
+  .linkcard, .peg .dot, .peg .paddle, .bin .bar, .switch i::after { transition: none; }
+}

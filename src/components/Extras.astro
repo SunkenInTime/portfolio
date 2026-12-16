@@ -1,0 +1,48 @@
+---
+/*
+  What a piece of writing can have beyond its words (see src/lib/extras.js):
+    cards   a link to x.com/<handle> shows that person's card, for everyone in src/data/people.json;
+            a link to one of the projects (/projects/<id>/, or a site named in its `sites`) shows that project's card
+    effect  front matter `effect: fire` puts a fire in the corner that grows as you read
+    toys    <figure data-toy="plinko"> in the markdown becomes a board you can play with
+  Put this inside the reader; pass the markdown body so only what it links to is sent to the page.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
+import people from '../data/people.json';
+import { cover } from '../lib/home-data';
+
+interface Props {
+  body?: string;
+  /** the project this page is about, which gets no card on its own page */
+  self?: string;
+}
+const { body = '', self } = Astro.props;
+
+// profile links only: x.com/theo, not x.com/someone/status/123
+const handles = new Set([...body.matchAll(/https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/?(?=[)\s"'<]|$)/g)].map((m) => m[1].toLowerCase()));
+const peopleHere = Object.fromEntries(
+  Object.entries(people as Record<string, { name: string; note: string; color: string }>)
+    .filter(([handle]) => handles.has(handle))
+    .map(([handle, p]) => [handle, { ...p, avatar: fs.existsSync(path.join(process.cwd(), 'public/images/people', `${handle}.jpg`)) ? `/images/people/${handle}.jpg` : null }]),
+);
+
+const hosts = new Set([...body.matchAll(/https?:\/\/(?:www\.)?([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase()));
+const ids = new Set([...body.matchAll(/\]\(\/projects\/([^/)]+)\/?\)/g)].map((m) => m[1]));
+const projectsHere = (await getCollection('projects'))
+  .filter((p) => p.id !== self && (ids.has(p.id) || p.data.sites.some((s) => hosts.has(s))))
+  .map((p) => ({
+    id: p.id, title: p.data.short ?? p.data.title, blurb: p.data.blurb ?? p.data.tagline, stat: p.data.stat ?? null,
+    year: String(p.data.date.getUTCFullYear()), color: p.data.color, image: cover(p.data.image, 'row') ?? null, sites: p.data.sites,
+  }));
+
+const cards = { people: peopleHere, projects: projectsHere };
+const any = Object.keys(peopleHere).length > 0 || projectsHere.length > 0;
+---
+
+{any && <script type="application/json" id="cards" set:html={JSON.stringify(cards)} />}
+<script>
+  import { extras } from '../lib/extras.js';
+  extras();
+</script>

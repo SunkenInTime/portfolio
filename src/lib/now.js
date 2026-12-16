@@ -38,7 +38,7 @@ export function accentFrom(url) {
 }
 
 /**
- * @param {object} el  { now, art, track, artist, bar } footer elements
+ * @param {object} el  { now, track, artist } and optionally { art, bar }: where the track is shown
  * @param {string} base  origin that serves /api/now and /api/art; empty for same-origin
  * @param {(t: { playing: boolean, art: string|null, accent?: string|null, track?: string, artist?: string, bpm?: number|null, energy?: number|null }) => void} [onTrack]  called when playback starts, changes track, or stops; again when a tempo becomes known
  */
@@ -58,7 +58,7 @@ export function startNowPlaying(el, base = '', onTrack) {
     state = { id: t.id, playing: true, pos: t.progress_ms || 0, dur: t.duration_ms || 1, at: performance.now() };
     if (changed) {
       const art = t.art ? `${base}/api/art?u=${encodeURIComponent(t.art)}` : '';
-      el.art.src = art; el.track.textContent = t.track; el.artist.textContent = t.artist; el.now.href = t.url || '#';
+      if (el.art) el.art.src = art; el.track.textContent = t.track; el.artist.textContent = t.artist; el.now.href = t.url || '#';
       el.now.classList.add('on');
       const accent = art ? await accentFrom(art) : null;
       lastAccent = accent; if (accent) root.style.setProperty('--tint', mixHex(paper(), accent, tintAmount()));
@@ -75,10 +75,11 @@ export function startNowPlaying(el, base = '', onTrack) {
       if (r.status === 404) { dead = true; return; } // no function behind this page; stay paper
       if (r.ok) apply(await r.json());
     } catch { /* offline or blocked: keep the last state */ }
+    finally { el.now.classList.add('known'); } // the first answer is in, whatever it was: the home holds its words back until then
   };
 
   const tick = () => {
-    if (state.playing) { const pos = Math.min(state.dur, state.pos + (performance.now() - state.at)); el.bar.style.width = (pos / state.dur * 100) + '%'; }
+    if (state.playing && el.bar) { const pos = Math.min(state.dur, state.pos + (performance.now() - state.at)); el.bar.style.width = (pos / state.dur * 100) + '%'; }
     requestAnimationFrame(tick);
   };
 

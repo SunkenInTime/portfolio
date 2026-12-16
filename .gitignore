@@ -12,3 +12,6 @@ dev/.spotify.json
 
 # ElevenLabs reference captures, local only
 dev/ref/
+
+# design mocks and the local preview server, not part of the site
+.mocks/

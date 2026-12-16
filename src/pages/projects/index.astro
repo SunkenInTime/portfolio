@@ -1,27 +1,39 @@
 ---
 import { getCollection } from 'astro:content';
 import Site from '../../layouts/Site.astro';
+import { cover, carry } from '../../lib/home-data';
 
 const projects = (await getCollection('projects')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  (a, b) => a.data.rank - b.data.rank || b.data.date.valueOf() - a.data.date.valueOf(),
 );
+// a colour tile with its screenshot, or a small card: `shelf` says which, and otherwise it follows the home
+const isTile = (p: (typeof projects)[number]) => (p.data.shelf ?? (p.data.home === 'list' ? 'small' : 'tile')) === 'tile';
+const tiles = projects.filter(isTile);
+const small = projects.filter((p) => !isTile(p));
+const year = (p: (typeof projects)[number]) => p.data.date.getUTCFullYear();
 ---
 
-<Site title="Work | Dara Adedeji" section="work">
-  <section class="list">
+<Site title="Work | Dara Adedeji" section="work" wide>
+  <div class="head">
     <h1>Work</h1>
-    <p class="lead">Things I built and shipped.</p>
-    <div class="entries">
-      {projects.map((project) => (
-        <a class="entry" href={`/projects/${project.id}/`}>
-          {project.data.image ? <img class="cover" src={project.data.image} alt="" loading="lazy" /> : <span class="cover blank" />}
-          <div>
-            <div class="when">{project.data.timeframe} · {project.data.status}</div>
-            <h2>{project.data.title}</h2>
-            <p>{project.data.tagline}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
+    <p>Things I built and shipped.</p>
+  </div>
+  <div class="shelf">
+    {tiles.map((p) => (
+      <a class="tile" href={`/projects/${p.id}/`} data-c={p.data.color} style={carry('tile', p.id)}>
+        <div class="meta"><span class="stat">{p.data.stat ?? p.data.status}</span><span>{year(p)}{p.data.note && ` · ${p.data.note}`}</span></div>
+        <h3>{p.data.short ?? p.data.title}</h3>
+        <p>{p.data.blurb ?? p.data.tagline}</p>
+        {p.data.image && <img src={cover(p.data.image, 'tile')} alt="" />}
+      </a>
+    ))}
+    {small.length > 0 && <h2 class="sec">Smaller, and where it started</h2>}
+    {small.map((p) => (
+      <a class="tile small" href={`/projects/${p.id}/`} data-c={p.data.color} style={carry('tile', p.id)}>
+        <div class="meta"><span class="stat">{p.data.stat ?? p.data.status}</span><span>{year(p)}{p.data.note && ` · ${p.data.note}`}</span></div>
+        <h3>{p.data.short ?? p.data.title}</h3>
+        <p>{p.data.blurb ?? p.data.tagline}</p>
+      </a>
+    ))}
+  </div>
 </Site>

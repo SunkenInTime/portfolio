@@ -1,11 +1,17 @@
 ---
 title: "Diorama"
 tagline: "A 3D tabletop minimap and world map for Minecraft"
-description: "An open-source, client-side Minecraft minimap and world map rendered at an angled 3D perspective, with 280k+ downloads across Modrinth and CurseForge."
+description: "An open-source, client-side Minecraft minimap and world map rendered at an angled 3D perspective, with 370k+ downloads across Modrinth and CurseForge."
 date: 2026-10-17
 timeframe: "2026 —"
-status: "280k+ downloads · open source"
+status: "370k+ downloads · open source"
 image: "/images/diorama-map.jpg"
+home: "tile"
+rank: 2
+color: "green"
+stat: "370k+ downloads"
+note: "open source"
+blurb: "A 3D tabletop map for Minecraft"
 ---
 
 ![A castle beside a village on Diorama's fullscreen map](/images/diorama-map.jpg)
@@ -14,7 +20,7 @@ image: "/images/diorama-map.jpg"
 
 Most Minecraft map mods flatten your world into a top-down grid. Diorama draws it at an angle instead — like a miniature model sitting on a table, updating live as you build. Towers stand up, cliffs show their faces, and trees cast shadows.
 
-It is free, client-side, and MIT-licensed, heavily inspired by [@8Blits](https://x.com/8Blits)'s map for HallowPrison. Since launching in October 2026 (where the [announcement video](https://x.com/daradoescode/status/2111533443486031916) passed 460k views), Diorama has grown to **280,000+ downloads** across Modrinth and CurseForge.
+It is free, client-side, and MIT-licensed, heavily inspired by [@8Blits](https://x.com/8Blits)'s map for HallowPrison. Since launching in October 2026 (where the [announcement video](https://x.com/daradoescode/status/2111533443486031916) passed 460k views), Diorama has grown to **370,000+ downloads** across Modrinth and CurseForge.
 
 ## What it does
 

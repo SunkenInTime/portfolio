@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Site from '../../layouts/Site.astro';
+import { carry } from '../../lib/home-data';
+import Extras from '../../components/Extras.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -20,16 +22,20 @@ const { Content } = await render(project);
   image={project.data.image}
   section="work"
 >
-  <article class="reader">
+  <article class="reader" data-c={project.data.color}>
     <aside class="toc" id="toc" aria-label="Sections"><div class="toc-inner" id="toc-inner"></div></aside>
-    <header>
-      <div class="kicker">{project.data.timeframe} · {project.data.status}</div>
-      <h1 class="title">{project.data.title}</h1>
-      <p class="desc">{project.data.tagline}</p>
+    <header class="phead" style={carry('tile', project.id)}>
+      <div class="meta"><span class="stat">{project.data.stat ?? project.data.status}</span><span>{project.data.timeframe}{project.data.note && ` · ${project.data.note}`}</span></div>
+      <h1>{project.data.title}</h1>
+      <p>{project.data.tagline}</p>
     </header>
     <div class="prose" id="prose">
       <Content />
     </div>
+    <nav class="after" aria-label="More work">
+      <h2 class="sec"><span></span><a href="/projects/">all work →</a></h2>
+    </nav>
+    <Extras body={project.body} self={project.id} />
   </article>
 </Site>
 

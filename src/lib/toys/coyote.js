@@ -135,6 +135,9 @@ export default function coyote(host) {
   host.querySelectorAll('[data-key]').forEach((b) => {
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); play(); press(b.dataset.key, true); });
     for (const up of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(up, () => press(b.dataset.key, false));
+    // holding a button down is a long press, and a long press asks the browser for its menu: that ends the run
+    // mid-stride and, where a menu does open, takes the next swipe to put away
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
   addEventListener('themechange', () => { readColors(); if (!playing) draw(false); });
   addEventListener('pagehide', pause);

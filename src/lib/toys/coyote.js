@@ -14,6 +14,7 @@ const KEYS = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 
 
 export default function coyote(host) {
   host.classList.add('toy', 'coyote');
+  const thumbs = matchMedia('(hover: none)').matches; // a phone: the buttons under the game are how it is played
   host.innerHTML = `
     <div class="toy-bar">
       <label class="switch" data-c="yellow"><input type="checkbox" data-on="coyote"><i></i><span>coyote time</span></label>
@@ -22,7 +23,7 @@ export default function coyote(host) {
     </div>
     <canvas tabindex="0" aria-label="A small platformer. Arrow keys to run, space to jump."></canvas>
     <div class="pad"><button type="button" data-key="left" aria-label="Run left">◀</button><button type="button" data-key="right" aria-label="Run right">▶</button><button type="button" data-key="jump" class="wide">jump</button></div>
-    <figcaption><b data-out="tally">Click the game, then ← → to run and space to jump.</b> Try jumping at the very edge of a platform.</figcaption>`;
+    <figcaption><b data-out="tally">${thumbs ? 'Hold ◀ or ▶ to run, and tap jump.' : 'Click the game, then ← → to run and space to jump.'}</b> Try jumping at the very edge of a platform.</figcaption>`;
   const canvas = host.querySelector('canvas'), g = canvas.getContext('2d'), tally = host.querySelector('[data-out="tally"]');
   const on = { coyote: false, buffer: false, heavy: false };
   const count = { ignored: 0, coyote: 0, buffer: 0 };
@@ -114,7 +115,7 @@ export default function coyote(host) {
     }
     if (!playing) {
       g.fillStyle = colors.muted; g.font = '600 14px Allo, system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText('click to play', W / 2, 40); g.textAlign = 'left';
+      g.fillText(thumbs ? 'press a button to play' : 'click to play', W / 2, 40); g.textAlign = 'left';
     }
   }
 
@@ -139,6 +140,9 @@ export default function coyote(host) {
     // mid-stride and, where a menu does open, takes the next swipe to put away
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
+  // out of sight, it stops. Nothing else would stop a game started from the buttons, which never take the focus,
+  // or one left focused while the reader scrolls on
+  new IntersectionObserver(([e]) => { if (e.isIntersecting || !playing) return; if (document.activeElement === canvas) canvas.blur(); else pause(); }).observe(canvas);
   addEventListener('themechange', () => { readColors(); if (!playing) draw(false); });
   addEventListener('pagehide', pause);
   sprite.onload = () => { if (!playing) draw(false); };

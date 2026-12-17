@@ -48,19 +48,34 @@ export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
     card.style.setProperty('--y', `${above ? r.top - h - gap : r.bottom + gap}px`);
     card.style.setProperty('--from', `${r.left + r.width / 2 - x}px ${above ? '100%' : '0%'}`); // it grows out of the link
   };
-  const show = (a, what) => { shown = a; card.dataset.c = what.color; card.dataset.kind = what.kind; card.innerHTML = what.html; place(a); card.classList.add('on'); const clip = card.querySelector('video'); if (clip) clip.play().catch(() => {}); };
-  const hide = (a) => { if (shown === a) { shown = null; card.classList.remove('on'); const clip = card.querySelector('video'); if (clip) clip.pause(); } };
+  const show = (a, what) => {
+    if (shown && shown !== a) shown.classList.remove('out');
+    shown = a; a.classList.add('out'); card.dataset.c = what.color; card.dataset.kind = what.kind; card.innerHTML = what.html; place(a); card.classList.add('on');
+    const clip = card.querySelector('video'); if (clip) clip.play().catch(() => {});
+  };
+  const hide = (a = shown) => {
+    if (!shown || shown !== a) return;
+    shown.classList.remove('out'); shown = null; card.classList.remove('on');
+    const clip = card.querySelector('video'); if (clip) clip.pause();
+  };
 
-  /** `el` brings out the card `what` under the pointer or with keyboard focus. */
-  const bind = (el, what) => {
-    let warmed = false;
+  /**
+   * `el` brings out the card `what`: under the pointer, with keyboard focus, or, for a word that is not a link, on a tap.
+   * A finger has no hover and a phone does not take focus off a word when the page beside it is tapped,
+   * so a tapped card is put away by the next touch anywhere else (below), or by a second tap on its word.
+   */
+  const bind = (el, what, tappable = false) => {
+    let warmed = false, finger = false;
     const warm = () => { if (!warmed) { what.pictures.forEach((src) => { new Image().src = src; }); warmed = true; } };
     if (what.clip) fetch(what.clip).catch(() => {}); // a clip is fetched ahead, so it is moving the moment its card is out
     el.setAttribute('aria-description', what.says);
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { warm(); show(el, what); } });
-    el.addEventListener('pointerleave', () => hide(el));
-    el.addEventListener('focus', () => { warm(); show(el, what); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide(el); });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) { warm(); show(el, what); } }); // a tap focuses too, and is not this
     el.addEventListener('blur', () => hide(el));
+    if (!tappable) return;
+    el.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; });
+    el.addEventListener('click', () => { if (!finger) return; if (shown === el) hide(el); else { warm(); show(el, what); } });
   };
   root.querySelectorAll('a[href]').forEach((a) => { const what = about(a); if (what) bind(a, { ...what, pictures: what.picture ? [what.picture] : [] }); });
   root.querySelectorAll('[data-shout]').forEach((el) => {
@@ -69,9 +84,10 @@ export function linkCards(root, { people = {}, projects = [], shouts = {} }) {
     // not a link, so it has to say for itself that it does something: its colour, and a place in the tab order
     el.classList.add('shout'); el.dataset.c = s.color; el.tabIndex = 0;
     const names = s.items.map((i) => i.name).join(', ');
-    bind(el, { kind: 'shout', color: s.color, html: shout(s), pictures: [s.cover, ...s.items.map((i) => i.image)].filter(Boolean), clip: s.video, says: [s.title, s.note, names].filter(Boolean).join(': ') });
+    bind(el, { kind: 'shout', color: s.color, html: shout(s), pictures: [s.cover, ...s.items.map((i) => i.image)].filter(Boolean), clip: s.video, says: [s.title, s.note, names].filter(Boolean).join(': ') }, true);
   });
+  addEventListener('pointerdown', (e) => { if (shown && e.pointerType === 'touch' && !shown.contains(e.target)) hide(); }, { passive: true });
   addEventListener('scroll', () => { if (shown) place(shown); }, { passive: true });
   // a page left by clicking a link is kept in memory with its card out, and Back would bring it back like that
-  addEventListener('pagehide', () => { shown = null; card.classList.remove('on'); });
+  addEventListener('pagehide', () => hide());
 }

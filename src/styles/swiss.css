@@ -146,10 +146,11 @@ a.row:hover { background: var(--hover); }
 .linkcard li i { display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 18px; color: var(--c); }
 .linkcard li b { font-size: 15px; line-height: 1.2; font-weight: 700; }
 .linkcard li span { font-size: 12px; line-height: 1.25; }
-/* the word that brings one out: dotted in its colour, since it goes nowhere, and filled under the pointer */
-.shout { color: var(--fg); text-decoration: underline dotted var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; border-radius: 4px; cursor: default; transition: background .12s, color .12s; }
-.shout:hover, .shout:focus-visible { background: var(--c); color: var(--ink); text-decoration-color: transparent; box-shadow: 0 0 0 3px var(--c); outline: none; }
-@media (hover: none) { .linkcard { display: none; } .shout { text-decoration: none; } }
+/* the word that brings one out: dotted in its colour, since it goes nowhere, and filled while its card is out.
+   The fill is not on :hover, which a phone leaves on the word after a tap, long after the card has gone. */
+.shout { color: var(--fg); text-decoration: underline dotted var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; border-radius: 4px; cursor: default; transition: background .12s, color .12s; -webkit-tap-highlight-color: transparent; }
+.shout.out, .shout:focus-visible { background: var(--c); color: var(--ink); text-decoration-color: transparent; box-shadow: 0 0 0 3px var(--c); outline: none; }
+@media (hover: none) { .shout { cursor: pointer; } } /* what tells an iPhone that a tap on it is a click */
 
 /* the cover that follows the pointer over a row */
 .peek { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; width: 300px; aspect-ratio: 16 / 10; translate: var(--px, 0) var(--py, 0); }

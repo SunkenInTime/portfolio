@@ -26,6 +26,6 @@ export const contacts = [
  * the role line ends with their name, linked, and pointing at it brings out their card as it does in an article.
  */
 export const work: { place: string; role: string; when: string; who?: string }[] = [
-  { place: '10xN', role: 'Forward Deployed Engineer, for', who: 'theo', when: 'now' },
+  { place: '10xn', role: 'Forward Deployed Engineer, for', who: 'theo', when: 'now' },
   { place: 'Amazon', role: 'Software Development Engineer Intern', when: '2026' },
 ];
